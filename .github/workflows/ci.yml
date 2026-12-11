@@ -1,0 +1,51 @@
+# CI do frontend (Fase 4 do plano de evolução).
+#
+# Verificação rápida de que o frontend instala e compila: pega erro de
+# sintaxe, import quebrado e dependência faltando logo no push, sem
+# precisar subir backend nem navegador. Os testes de verdade (fluxos
+# na tela e API) ficam no workflow e2e.yml, que é mais pesado.
+
+name: CI frontend
+
+# Push nas branches de trabalho e pull requests. A lista de branches
+# evita rodar duas vezes para o mesmo commit quando uma branch com
+# pull request aberto recebe push.
+on:
+  push:
+    branches: [main, "fix/**", "feat/**", "test/**", "ci/**", "chore/**"]
+  pull_request:
+
+# Permissão mínima: o workflow só lê o código.
+permissions:
+  contents: read
+
+# Pushes seguidos na mesma branch cancelam a execução anterior:
+# só o resultado do último commit importa.
+concurrency:
+  group: ci-frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Instalar e compilar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      # Node 24 (LTS atual), compatível com Vite 6 e Playwright.
+      # O cache do npm reaproveita pacotes já baixados entre execuções.
+      - name: Preparar Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+
+      # "npm ci" instala exatamente as versões do package-lock.json,
+      # sem atualizar nada: o CI testa o que está commitado, e não o
+      # que o npm resolveria hoje.
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Compilar para produção
+        run: npm run build

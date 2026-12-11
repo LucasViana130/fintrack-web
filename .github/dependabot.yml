@@ -1,0 +1,34 @@
+# Dependabot do frontend (Fase 4 do plano de evolução).
+#
+# Abre pull requests propondo atualizar dependências desatualizadas.
+# Com o CI no lugar, cada PR roda build e testes automaticamente,
+# então a atualização é avaliada pelo resultado, e não no escuro.
+#
+# Para não virar ruído: uma vez por semana, atualizações agrupadas num
+# PR só por ecossistema e no máximo 5 PRs abertos ao mesmo tempo.
+
+version: 2
+updates:
+  # Dependências do package.json (React, Vite, Playwright, etc.).
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dependencias-npm:
+        patterns: ["*"]
+    commit-message:
+      prefix: "build(deps)"
+
+  # Versões das actions usadas nos workflows deste repositório.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dependencias-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci(deps)"
