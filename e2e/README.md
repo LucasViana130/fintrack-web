@@ -1,6 +1,6 @@
 # Testes E2E e de API (Playwright)
 
-Suíte da Fase 3 do plano de evolução do FinTrack. São dois projetos:
+Suíte de testes do FinTrack. São dois projetos:
 
 - **`api`** (`e2e/api/`): testes que falam direto com a API usando o
   `request` do Playwright. Não precisam de navegador.

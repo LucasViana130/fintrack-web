@@ -1,4 +1,4 @@
-# CI do frontend (Fase 4 do plano de evolução).
+# CI do frontend.
 #
 # Verificação rápida de que o frontend instala e compila: pega erro de
 # sintaxe, import quebrado e dependência faltando logo no push, sem

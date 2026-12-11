@@ -1,4 +1,4 @@
-// Configuração do Playwright (Fase 3 do plano de evolução).
+// Configuração do Playwright.
 //
 // Dois projetos:
 // - "api": testes que falam direto com a API usando o `request` do

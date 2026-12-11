@@ -1,4 +1,4 @@
-# Testes E2E e de API no CI (Fase 4 do plano de evolução).
+# Testes E2E e de API no CI.
 #
 # Workflow separado do ci.yml de propósito: este aqui é pesado — sobe
 # banco, compila e roda a API do outro repositório, instala navegador
@@ -67,14 +67,13 @@ jobs:
       - name: Baixar o frontend
         uses: actions/checkout@v7
 
-      # A API vive em outro repositório. A ref aponta para a branch
-      # com as Fases 1 e 2 enquanto nada foi mergeado na main; quando
-      # o merge acontecer, trocar para "main".
+      # A API vive em outro repositório; aqui baixamos a main dela
+      # para testar o frontend contra a versão atual do backend.
       - name: Baixar o backend
         uses: actions/checkout@v7
         with:
           repository: LucasViana130/Fintrack
-          ref: test/fase-2-testes-backend
+          ref: main
           path: backend
 
       - name: Preparar Java 17

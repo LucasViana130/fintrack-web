@@ -1,4 +1,4 @@
-# Dependabot do frontend (Fase 4 do plano de evolução).
+# Dependabot do frontend.
 #
 # Abre pull requests propondo atualizar dependências desatualizadas.
 # Com o CI no lugar, cada PR roda build e testes automaticamente,
