@@ -8,6 +8,9 @@ import toast from 'react-hot-toast'
 export default function SettingsPage() {
   const { user, updateUser } = useAuth()
   const [name, setName]       = useState(user?.name || '')
+  // Senha atual: pedida para confirmar a troca, para que alguém com
+  // acesso a uma sessão aberta não consiga trocar a senha do dono.
+  const [currentPassword, setCurrentPassword] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [loading, setLoading] = useState(false)
@@ -31,8 +34,10 @@ export default function SettingsPage() {
     if (password !== confirm) return toast.error('As senhas não coincidem')
     setLoading(true)
     try {
-      await authService.updateProfile({ password })
-      setPassword(''); setConfirm('')
+      // A API só aceita a nova senha junto da senha atual correta;
+      // se ela estiver errada, a mensagem de erro volta no toast.
+      await authService.updateProfile({ password, currentPassword })
+      setCurrentPassword(''); setPassword(''); setConfirm('')
       toast.success('Senha atualizada!')
     } catch (err) {
       toast.error(err.response?.data?.message || 'Erro ao atualizar senha')
@@ -83,15 +88,26 @@ export default function SettingsPage() {
         </div>
 
         <form onSubmit={handleSavePassword} className="space-y-4">
+          {/* Senha atual primeiro: é a confirmação de identidade que
+              a API exige antes de aceitar a nova senha. */}
           <div>
-            <label className="label">Nova senha</label>
-            <input className="input" type="password" required minLength={8}
+            <label className="label" htmlFor="current-password">Senha atual</label>
+            <input className="input" id="current-password" type="password" required
+              autoComplete="current-password"
+              value={currentPassword} onChange={e => setCurrentPassword(e.target.value)}
+              placeholder="Sua senha de hoje" />
+          </div>
+          <div>
+            <label className="label" htmlFor="new-password">Nova senha</label>
+            <input className="input" id="new-password" type="password" required minLength={8}
+              autoComplete="new-password"
               value={password} onChange={e => setPassword(e.target.value)}
               placeholder="Mínimo 8 caracteres" />
           </div>
           <div>
-            <label className="label">Confirmar nova senha</label>
-            <input className="input" type="password" required
+            <label className="label" htmlFor="confirm-password">Confirmar nova senha</label>
+            <input className="input" id="confirm-password" type="password" required
+              autoComplete="new-password"
               value={confirm} onChange={e => setConfirm(e.target.value)}
               placeholder="Repita a nova senha" />
           </div>
