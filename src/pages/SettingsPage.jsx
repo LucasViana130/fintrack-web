@@ -61,17 +61,17 @@ export default function SettingsPage() {
         </div>
 
         <div className="mb-4">
-          <label className="label">E-mail</label>
-          <input className="input opacity-50 cursor-not-allowed" value={user?.email} disabled />
+          <label className="label" htmlFor="settings-email">E-mail</label>
+          <input className="input opacity-50 cursor-not-allowed" id="settings-email" data-testid="settings-email" value={user?.email} disabled />
           <p className="text-xs text-slate-500 mt-1">O e-mail não pode ser alterado.</p>
         </div>
 
         <form onSubmit={handleSaveName} className="space-y-4">
           <div>
-            <label className="label">Nome</label>
-            <input className="input" required value={name} onChange={e => setName(e.target.value)} />
+            <label className="label" htmlFor="settings-name">Nome</label>
+            <input className="input" id="settings-name" data-testid="settings-name" required value={name} onChange={e => setName(e.target.value)} />
           </div>
-          <button type="submit" className="btn-primary flex items-center gap-2" disabled={loading}>
+          <button type="submit" data-testid="settings-save-name" className="btn-primary flex items-center gap-2" disabled={loading}>
             {loading ? <Spinner size="sm" /> : <Save size={15} />}
             Salvar nome
           </button>
@@ -111,7 +111,7 @@ export default function SettingsPage() {
               value={confirm} onChange={e => setConfirm(e.target.value)}
               placeholder="Repita a nova senha" />
           </div>
-          <button type="submit" className="btn-primary flex items-center gap-2" disabled={loading}>
+          <button type="submit" data-testid="settings-save-password" className="btn-primary flex items-center gap-2" disabled={loading}>
             {loading ? <Spinner size="sm" /> : <Save size={15} />}
             Alterar senha
           </button>

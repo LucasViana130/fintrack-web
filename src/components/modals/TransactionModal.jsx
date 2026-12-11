@@ -67,7 +67,7 @@ export default function TransactionModal({ open, onClose, onSuccess, transaction
         {/* Tipo */}
         <div className="grid grid-cols-2 gap-2">
           {['EXPENSE','INCOME'].map(t => (
-            <button key={t} type="button"
+            <button key={t} type="button" data-testid={`transaction-type-${t}`} aria-pressed={form.type === t}
               className={`py-2.5 rounded-xl text-sm font-medium transition-all border ${
                 form.type === t
                   ? t === 'INCOME'
@@ -84,15 +84,15 @@ export default function TransactionModal({ open, onClose, onSuccess, transaction
 
         {/* Valor */}
         <div>
-          <label className="label">Valor (R$)</label>
-          <input className="input" type="number" step="0.01" min="0.01" required
+          <label className="label" htmlFor="transaction-amount">Valor (R$)</label>
+          <input className="input" id="transaction-amount" data-testid="transaction-amount" type="number" step="0.01" min="0.01" required
             value={form.amount} onChange={e => set('amount', e.target.value)} placeholder="0,00" />
         </div>
 
         {/* Conta */}
         <div>
-          <label className="label">Conta</label>
-          <select className="input" required value={form.accountId} onChange={e => set('accountId', e.target.value)}>
+          <label className="label" htmlFor="transaction-account">Conta</label>
+          <select className="input" id="transaction-account" data-testid="transaction-account" required value={form.accountId} onChange={e => set('accountId', e.target.value)}>
             <option value="">Selecione a conta</option>
             {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
@@ -100,8 +100,8 @@ export default function TransactionModal({ open, onClose, onSuccess, transaction
 
         {/* Categoria */}
         <div>
-          <label className="label">Categoria</label>
-          <select className="input" required value={form.categoryId} onChange={e => set('categoryId', e.target.value)}>
+          <label className="label" htmlFor="transaction-category">Categoria</label>
+          <select className="input" id="transaction-category" data-testid="transaction-category" required value={form.categoryId} onChange={e => set('categoryId', e.target.value)}>
             <option value="">Selecione a categoria</option>
             {filtered.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
@@ -109,23 +109,23 @@ export default function TransactionModal({ open, onClose, onSuccess, transaction
 
         {/* Data */}
         <div>
-          <label className="label">Data</label>
-          <input className="input" type="date" required
+          <label className="label" htmlFor="transaction-date">Data</label>
+          <input className="input" id="transaction-date" data-testid="transaction-date" type="date" required
             value={form.date} onChange={e => set('date', e.target.value)}
             max={today()} />
         </div>
 
         {/* Descrição */}
         <div>
-          <label className="label">Descrição (opcional)</label>
-          <input className="input" type="text"
+          <label className="label" htmlFor="transaction-description">Descrição (opcional)</label>
+          <input className="input" id="transaction-description" data-testid="transaction-description" type="text"
             value={form.description} onChange={e => set('description', e.target.value)}
             placeholder="Ex: Supermercado, Salário..." />
         </div>
 
         <div className="flex gap-3 pt-2">
-          <button type="button" className="btn-secondary flex-1" onClick={onClose}>Cancelar</button>
-          <button type="submit" className="btn-primary flex-1 flex items-center justify-center gap-2" disabled={loading}>
+          <button type="button" className="btn-secondary flex-1" data-testid="transaction-cancel" onClick={onClose}>Cancelar</button>
+          <button type="submit" className="btn-primary flex-1 flex items-center justify-center gap-2" data-testid="transaction-submit" disabled={loading}>
             {loading && <Spinner size="sm" />}
             {transaction ? 'Salvar' : 'Registrar'}
           </button>

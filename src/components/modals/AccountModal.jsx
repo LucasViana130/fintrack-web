@@ -43,8 +43,8 @@ export default function AccountModal({ open, onClose, onSuccess, account }) {
     <Modal open={open} onClose={onClose} title={account ? 'Editar Conta' : 'Nova Conta'}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="label">Nome da conta</label>
-          <input className="input" required value={form.name}
+          <label className="label" htmlFor="account-name">Nome da conta</label>
+          <input className="input" id="account-name" data-testid="account-name" required value={form.name}
             onChange={e => set('name', e.target.value)} placeholder="Ex: Nubank, Bradesco..." />
         </div>
 
@@ -52,7 +52,7 @@ export default function AccountModal({ open, onClose, onSuccess, account }) {
           <label className="label">Tipo</label>
           <div className="grid grid-cols-2 gap-2">
             {TYPES.map(t => (
-              <button key={t} type="button"
+              <button key={t} type="button" data-testid={`account-type-${t}`} aria-pressed={form.type === t}
                 onClick={() => !account && set('type', t)}
                 className={`py-2.5 px-3 rounded-xl text-sm font-medium transition-all border text-left ${
                   form.type === t
@@ -68,14 +68,14 @@ export default function AccountModal({ open, onClose, onSuccess, account }) {
         </div>
 
         <div>
-          <label className="label">Descrição (opcional)</label>
-          <input className="input" value={form.description}
+          <label className="label" htmlFor="account-description">Descrição (opcional)</label>
+          <input className="input" id="account-description" data-testid="account-description" value={form.description}
             onChange={e => set('description', e.target.value)} placeholder="Descrição da conta..." />
         </div>
 
         <div className="flex gap-3 pt-2">
-          <button type="button" className="btn-secondary flex-1" onClick={onClose}>Cancelar</button>
-          <button type="submit" className="btn-primary flex-1 flex items-center justify-center gap-2" disabled={loading}>
+          <button type="button" className="btn-secondary flex-1" data-testid="account-cancel" onClick={onClose}>Cancelar</button>
+          <button type="submit" className="btn-primary flex-1 flex items-center justify-center gap-2" data-testid="account-submit" disabled={loading}>
             {loading && <Spinner size="sm" />}
             {account ? 'Salvar' : 'Criar'}
           </button>

@@ -48,7 +48,7 @@ export default function AccountsPage() {
           <h1 className="font-display text-2xl font-bold text-white">Contas</h1>
           <p className="text-slate-500 text-sm mt-0.5">Gerencie suas contas bancárias</p>
         </div>
-        <button className="btn-primary flex items-center gap-2" onClick={() => { setEditing(null); setShowModal(true) }}>
+        <button className="btn-primary flex items-center gap-2" data-testid="new-account-button" onClick={() => { setEditing(null); setShowModal(true) }}>
           <Plus size={16} /> Nova conta
         </button>
       </div>
@@ -57,7 +57,7 @@ export default function AccountsPage() {
       {!loading && accounts.length > 0 && (
         <div className="card p-5 border border-brand-500/20 animate-fade-in">
           <p className="text-sm text-slate-500 mb-1">Saldo total consolidado</p>
-          <p className={clsx('font-display text-3xl font-bold', totalBalance >= 0 ? 'text-white' : 'text-red-400')}>
+          <p data-testid="accounts-total-balance" className={clsx('font-display text-3xl font-bold', totalBalance >= 0 ? 'text-white' : 'text-red-400')}>
             {formatCurrency(totalBalance)}
           </p>
         </div>
@@ -74,7 +74,7 @@ export default function AccountsPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {accounts.map((a, i) => (
-            <div key={a.id} className={`card p-5 group hover:border-white/10 transition-all animate-slide-up stagger-${Math.min(i+1,6)}`}>
+            <div key={a.id} data-testid="account-card" className={`card p-5 group hover:border-white/10 transition-all animate-slide-up stagger-${Math.min(i+1,6)}`}>
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-brand-500/10 flex items-center justify-center text-lg">
@@ -86,10 +86,10 @@ export default function AccountsPage() {
                   </div>
                 </div>
                 <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button className="btn-ghost p-1.5 rounded-lg text-sm" onClick={() => { setEditing(a); setShowModal(true) }}>
+                  <button className="btn-ghost p-1.5 rounded-lg text-sm" aria-label={`Editar conta ${a.name}`} data-testid="account-edit-button" onClick={() => { setEditing(a); setShowModal(true) }}>
                     <Pencil size={14} />
                   </button>
-                  <button className="btn-ghost p-1.5 rounded-lg hover:text-red-400 text-sm" onClick={() => setDeleting(a)}>
+                  <button className="btn-ghost p-1.5 rounded-lg hover:text-red-400 text-sm" aria-label={`Excluir conta ${a.name}`} data-testid="account-delete-button" onClick={() => setDeleting(a)}>
                     <Trash2 size={14} />
                   </button>
                 </div>

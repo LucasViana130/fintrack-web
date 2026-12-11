@@ -56,11 +56,11 @@ export default function ReportsPage() {
         </div>
         {/* Month navigator */}
         <div className="flex items-center gap-2 card px-3 py-2">
-          <button className="btn-ghost p-1 rounded-lg" onClick={prevMonth}><ChevronLeft size={16}/></button>
-          <span className="text-sm font-medium text-slate-200 min-w-28 text-center">
+          <button className="btn-ghost p-1 rounded-lg" aria-label="Mês anterior" data-testid="reports-prev-month" onClick={prevMonth}><ChevronLeft size={16}/></button>
+          <span data-testid="reports-current-month" className="text-sm font-medium text-slate-200 min-w-28 text-center">
             {MONTHS[month-1]} {year}
           </span>
-          <button className="btn-ghost p-1 rounded-lg" disabled={isCurrentMonth} onClick={nextMonth}>
+          <button className="btn-ghost p-1 rounded-lg" aria-label="Próximo mês" data-testid="reports-next-month" disabled={isCurrentMonth} onClick={nextMonth}>
             <ChevronRight size={16} className={isCurrentMonth ? 'opacity-30' : ''} />
           </button>
         </div>
@@ -72,9 +72,10 @@ export default function ReportsPage() {
         <>
           {/* Summary cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 animate-fade-in">
-            <SummaryCard label="Total de receitas" value={summary?.totalIncome} color="text-emerald-400" bg="bg-emerald-500/5 border-emerald-500/15" />
-            <SummaryCard label="Total de despesas" value={summary?.totalExpense} color="text-red-400" bg="bg-red-500/5 border-red-500/15" />
+            <SummaryCard testId="reports-total-income" label="Total de receitas" value={summary?.totalIncome} color="text-emerald-400" bg="bg-emerald-500/5 border-emerald-500/15" />
+            <SummaryCard testId="reports-total-expense" label="Total de despesas" value={summary?.totalExpense} color="text-red-400" bg="bg-red-500/5 border-red-500/15" />
             <SummaryCard
+              testId="reports-month-balance"
               label="Saldo do mês"
               value={summary?.balance}
               color={summary?.balance >= 0 ? 'text-brand-400' : 'text-red-400'}
@@ -100,7 +101,7 @@ export default function ReportsPage() {
               <h2 className="font-display font-semibold text-white mb-4">Detalhamento por categoria</h2>
               <div className="space-y-3">
                 {categories.map(c => (
-                  <div key={c.categoryId} className="flex items-center gap-3">
+                  <div key={c.categoryId} data-testid="reports-category-row" className="flex items-center gap-3">
                     <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: c.color || '#64748b' }} />
                     <span className="text-sm text-slate-300 flex-1">{c.categoryName}</span>
                     <div className="flex-1 max-w-48 h-1.5 bg-surface-100 rounded-full overflow-hidden">
@@ -120,9 +121,9 @@ export default function ReportsPage() {
   )
 }
 
-function SummaryCard({ label, value, color, bg }) {
+function SummaryCard({ label, value, color, bg, testId }) {
   return (
-    <div className={clsx('card p-5 border', bg)}>
+    <div className={clsx('card p-5 border', bg)} data-testid={testId}>
       <p className="text-sm text-slate-500 mb-2">{label}</p>
       <p className={clsx('font-display text-2xl font-bold', color)}>{formatCurrency(value)}</p>
     </div>

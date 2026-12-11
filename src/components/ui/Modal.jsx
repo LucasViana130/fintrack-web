@@ -1,7 +1,11 @@
-import { useEffect } from 'react'
+import { useEffect, useId } from 'react'
 import { X } from 'lucide-react'
 
 export default function Modal({ open, onClose, title, children, size = 'md' }) {
+  // Id único do título para ligar o diálogo ao seu nome acessível
+  // (aria-labelledby): leitores de tela e testes encontram o modal
+  // pelo título, ex.: getByRole('dialog', { name: 'Nova Conta' }).
+  const titleId = useId()
   useEffect(() => {
     if (open) document.body.style.overflow = 'hidden'
     else document.body.style.overflow = ''
@@ -23,10 +27,15 @@ export default function Modal({ open, onClose, title, children, size = 'md' }) {
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in" />
-      <div className={`relative w-full ${sizes[size]} card border border-white/10 shadow-2xl animate-slide-up`}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className={`relative w-full ${sizes[size]} card border border-white/10 shadow-2xl animate-slide-up`}
+      >
         <div className="flex items-center justify-between p-5 border-b border-white/5">
-          <h2 className="font-display text-lg font-semibold text-slate-100">{title}</h2>
-          <button onClick={onClose} className="btn-ghost p-1.5 rounded-lg">
+          <h2 id={titleId} className="font-display text-lg font-semibold text-slate-100">{title}</h2>
+          <button onClick={onClose} aria-label="Fechar" className="btn-ghost p-1.5 rounded-lg">
             <X size={18} />
           </button>
         </div>

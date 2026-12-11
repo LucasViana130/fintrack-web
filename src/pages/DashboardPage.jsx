@@ -56,7 +56,7 @@ export default function DashboardPage() {
           </h1>
           <p className="text-slate-500 text-sm mt-0.5">Aqui está seu resumo financeiro</p>
         </div>
-        <button className="btn-primary flex items-center gap-2" onClick={() => setShowModal(true)}>
+        <button className="btn-primary flex items-center gap-2" data-testid="new-transaction-button" onClick={() => setShowModal(true)}>
           <Plus size={16} />
           Nova transação
         </button>
@@ -70,6 +70,7 @@ export default function DashboardPage() {
           <>
             <StatCard
               label="Saldo total"
+              testId="dashboard-total-balance"
               value={totalBalance}
               icon={Wallet}
               iconColor="text-brand-400"
@@ -79,6 +80,7 @@ export default function DashboardPage() {
             />
             <StatCard
               label="Receitas do mês"
+              testId="dashboard-month-income"
               value={summary?.totalIncome}
               icon={TrendingUp}
               iconColor="text-emerald-400"
@@ -88,6 +90,7 @@ export default function DashboardPage() {
             />
             <StatCard
               label="Despesas do mês"
+              testId="dashboard-month-expense"
               value={summary?.totalExpense}
               icon={TrendingDown}
               iconColor="text-red-400"
@@ -97,6 +100,7 @@ export default function DashboardPage() {
             />
             <StatCard
               label="Saldo do mês"
+              testId="dashboard-month-balance"
               value={summary?.balance}
               icon={ArrowLeftRight}
               iconColor="text-purple-400"
@@ -137,7 +141,7 @@ export default function DashboardPage() {
           ) : (
             <div className="space-y-2">
               {transactions.map(t => (
-                <div key={t.id} className="flex items-center gap-3 p-3 rounded-xl hover:bg-white/3 transition-colors">
+                <div key={t.id} data-testid="dashboard-recent-transaction" className="flex items-center gap-3 p-3 rounded-xl hover:bg-white/3 transition-colors">
                   <div className="w-8 h-8 rounded-lg flex items-center justify-center text-sm"
                     style={{ backgroundColor: (t.category?.color || '#0c8de4') + '20', color: t.category?.color || '#0c8de4' }}>
                     {t.category?.name?.[0] || '?'}
@@ -170,7 +174,7 @@ export default function DashboardPage() {
           ) : (
             <div className="space-y-2">
               {accounts.map(a => (
-                <div key={a.id} className="flex items-center justify-between p-3 rounded-xl bg-surface-100">
+                <div key={a.id} data-testid="dashboard-account" className="flex items-center justify-between p-3 rounded-xl bg-surface-100">
                   <div>
                     <p className="text-sm font-medium text-slate-200">{a.name}</p>
                     <p className="text-xs text-slate-500">{a.type}</p>
@@ -190,9 +194,11 @@ export default function DashboardPage() {
   )
 }
 
-function StatCard({ label, value, icon: Icon, iconColor, iconBg, className, valueColor = 'text-white' }) {
+function StatCard({ label, value, icon: Icon, iconColor, iconBg, className, valueColor = 'text-white', testId }) {
   return (
-    <div className={clsx('stat-card', className)}>
+    // data-testid no card inteiro: o teste afirma o valor exibido sem
+    // depender da ordem dos cards na tela.
+    <div className={clsx('stat-card', className)} data-testid={testId}>
       <div className="flex items-center justify-between">
         <span className="text-sm text-slate-500">{label}</span>
         <div className={clsx('w-8 h-8 rounded-lg flex items-center justify-center', iconBg)}>

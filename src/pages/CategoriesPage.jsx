@@ -47,7 +47,7 @@ export default function CategoriesPage() {
           <h1 className="font-display text-2xl font-bold text-white">Categorias</h1>
           <p className="text-slate-500 text-sm mt-0.5">Organize suas transações por categoria</p>
         </div>
-        <button className="btn-primary flex items-center gap-2" onClick={() => { setEditing(null); setShowModal(true) }}>
+        <button className="btn-primary flex items-center gap-2" data-testid="new-category-button" onClick={() => { setEditing(null); setShowModal(true) }}>
           <Plus size={16} /> Nova categoria
         </button>
       </div>
@@ -108,7 +108,7 @@ export default function CategoriesPage() {
               <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-3">Suas categorias</p>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                 {custom.map((c, i) => (
-                  <div key={c.id} className={`card p-3.5 flex items-center gap-3 group hover:border-white/10 transition-all animate-fade-in stagger-${Math.min(i+1,6)}`}>
+                  <div key={c.id} data-testid="category-card" className={`card p-3.5 flex items-center gap-3 group hover:border-white/10 transition-all animate-fade-in stagger-${Math.min(i+1,6)}`}>
                     <div className="w-8 h-8 rounded-lg flex-shrink-0 flex items-center justify-center text-xs font-bold text-white"
                       style={{ backgroundColor: c.color || '#64748b' }}>
                       {c.name[0]}
@@ -118,10 +118,10 @@ export default function CategoriesPage() {
                       <p className="text-xs text-slate-500">Personalizada</p>
                     </div>
                     <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button className="btn-ghost p-1 rounded-lg" onClick={() => { setEditing(c); setShowModal(true) }}>
+                      <button className="btn-ghost p-1 rounded-lg" aria-label={`Editar categoria ${c.name}`} data-testid="category-edit-button" onClick={() => { setEditing(c); setShowModal(true) }}>
                         <Pencil size={13} />
                       </button>
-                      <button className="btn-ghost p-1 rounded-lg hover:text-red-400" onClick={() => setDeleting(c)}>
+                      <button className="btn-ghost p-1 rounded-lg hover:text-red-400" aria-label={`Excluir categoria ${c.name}`} data-testid="category-delete-button" onClick={() => setDeleting(c)}>
                         <Trash2 size={13} />
                       </button>
                     </div>

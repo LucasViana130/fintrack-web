@@ -3,3 +3,9 @@ dist
 .env
 .env.local
 .DS_Store
+
+# Artefatos do Playwright (gerados a cada execução, nunca commitados)
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/

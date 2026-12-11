@@ -69,7 +69,7 @@ export default function TransactionsPage() {
           <h1 className="font-display text-2xl font-bold text-white">Transações</h1>
           <p className="text-slate-500 text-sm mt-0.5">Gerencie suas receitas e despesas</p>
         </div>
-        <button className="btn-primary flex items-center gap-2" onClick={() => { setEditing(null); setShowModal(true) }}>
+        <button className="btn-primary flex items-center gap-2" data-testid="new-transaction-button" onClick={() => { setEditing(null); setShowModal(true) }}>
           <Plus size={16} /> Nova transação
         </button>
       </div>
@@ -77,35 +77,35 @@ export default function TransactionsPage() {
       <div className="card p-4 animate-fade-in">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
           <div>
-            <label className="label text-xs">Tipo</label>
-            <select className="input text-sm py-2" value={filters.type} onChange={e => setFilter('type', e.target.value)}>
+            <label className="label text-xs" htmlFor="filter-type">Tipo</label>
+            <select className="input text-sm py-2" id="filter-type" data-testid="filter-type" value={filters.type} onChange={e => setFilter('type', e.target.value)}>
               <option value="">Todos</option>
               <option value="INCOME">Receitas</option>
               <option value="EXPENSE">Despesas</option>
             </select>
           </div>
           <div>
-            <label className="label text-xs">Categoria</label>
-            <select className="input text-sm py-2" value={filters.categoryId} onChange={e => setFilter('categoryId', e.target.value)}>
+            <label className="label text-xs" htmlFor="filter-category">Categoria</label>
+            <select className="input text-sm py-2" id="filter-category" data-testid="filter-category" value={filters.categoryId} onChange={e => setFilter('categoryId', e.target.value)}>
               <option value="">Todas</option>
               {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           <div>
-            <label className="label text-xs">Conta</label>
-            <select className="input text-sm py-2" value={filters.accountId} onChange={e => setFilter('accountId', e.target.value)}>
+            <label className="label text-xs" htmlFor="filter-account">Conta</label>
+            <select className="input text-sm py-2" id="filter-account" data-testid="filter-account" value={filters.accountId} onChange={e => setFilter('accountId', e.target.value)}>
               <option value="">Todas</option>
               {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
             </select>
           </div>
           <div>
-            <label className="label text-xs">De</label>
-            <input className="input text-sm py-2" type="date" value={filters.startDate}
+            <label className="label text-xs" htmlFor="filter-start-date">De</label>
+            <input className="input text-sm py-2" id="filter-start-date" data-testid="filter-start-date" type="date" value={filters.startDate}
               onChange={e => setFilter('startDate', e.target.value)} />
           </div>
           <div>
-            <label className="label text-xs">Até</label>
-            <input className="input text-sm py-2" type="date" value={filters.endDate}
+            <label className="label text-xs" htmlFor="filter-end-date">Até</label>
+            <input className="input text-sm py-2" id="filter-end-date" data-testid="filter-end-date" type="date" value={filters.endDate}
               onChange={e => setFilter('endDate', e.target.value)} />
           </div>
         </div>
@@ -132,7 +132,7 @@ export default function TransactionsPage() {
                 </thead>
                 <tbody className="divide-y divide-white/5">
                   {transactions.map(t => (
-                    <tr key={t.id} className="hover:bg-white/2 transition-colors group">
+                    <tr key={t.id} data-testid="transaction-row" className="hover:bg-white/2 transition-colors group">
                       <td className="px-4 py-3 text-sm text-slate-400 font-mono">{formatDate(t.date)}</td>
                       <td className="px-4 py-3 text-sm text-slate-200 max-w-xs truncate">{t.description || '—'}</td>
                       <td className="px-4 py-3 text-sm text-slate-400">{t.account?.name}</td>
@@ -155,10 +155,10 @@ export default function TransactionsPage() {
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <button className="btn-ghost p-1.5 rounded-lg" onClick={() => { setEditing(t); setShowModal(true) }}>
+                          <button className="btn-ghost p-1.5 rounded-lg" aria-label={`Editar transação ${t.description || t.id}`} data-testid="transaction-edit-button" onClick={() => { setEditing(t); setShowModal(true) }}>
                             <Pencil size={14} />
                           </button>
-                          <button className="btn-ghost p-1.5 rounded-lg hover:text-red-400" onClick={() => setDeleting(t)}>
+                          <button className="btn-ghost p-1.5 rounded-lg hover:text-red-400" aria-label={`Excluir transação ${t.description || t.id}`} data-testid="transaction-delete-button" onClick={() => setDeleting(t)}>
                             <Trash2 size={14} />
                           </button>
                         </div>
@@ -171,7 +171,7 @@ export default function TransactionsPage() {
 
             <div className="sm:hidden space-y-3">
               {transactions.map(t => (
-                <div key={t.id} className="card p-4">
+                <div key={t.id} data-testid="transaction-row" className="card p-4">
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-xs text-slate-400 font-mono">{formatDate(t.date)}</p>
                     <span className={clsx('text-sm font-semibold', t.type === 'INCOME' ? 'text-emerald-400' : 'text-red-400')}>
@@ -186,10 +186,10 @@ export default function TransactionsPage() {
                       {t.category?.name} · {t.account?.name}
                     </span>
                     <div className="flex items-center gap-1">
-                      <button className="btn-ghost p-1" onClick={() => { setEditing(t); setShowModal(true) }}>
+                      <button className="btn-ghost p-1" aria-label={`Editar transação ${t.description || t.id}`} data-testid="transaction-edit-button" onClick={() => { setEditing(t); setShowModal(true) }}>
                         <Pencil size={12} />
                       </button>
-                      <button className="btn-ghost p-1 hover:text-red-400" onClick={() => setDeleting(t)}>
+                      <button className="btn-ghost p-1 hover:text-red-400" aria-label={`Excluir transação ${t.description || t.id}`} data-testid="transaction-delete-button" onClick={() => setDeleting(t)}>
                         <Trash2 size={12} />
                       </button>
                     </div>

@@ -44,25 +44,25 @@ export default function LoginPage() {
           <h2 className="font-display text-lg font-semibold text-white mb-5">Entrar na conta</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="label">E-mail</label>
-              <input className="input" type="email" required autoFocus
+              <label className="label" htmlFor="login-email">E-mail</label>
+              <input className="input" id="login-email" data-testid="login-email" type="email" required autoFocus autoComplete="email"
                 value={email} onChange={e => setEmail(e.target.value)}
                 placeholder="seu@email.com" />
             </div>
             <div>
-              <label className="label">Senha</label>
+              <label className="label" htmlFor="login-password">Senha</label>
               <div className="relative">
-                <input className="input pr-11" type={showPass ? 'text' : 'password'} required
+                <input className="input pr-11" id="login-password" data-testid="login-password" type={showPass ? 'text' : 'password'} required autoComplete="current-password"
                   value={password} onChange={e => setPassword(e.target.value)}
                   placeholder="••••••••" />
-                <button type="button"
+                <button type="button" aria-label={showPass ? 'Ocultar senha' : 'Mostrar senha'}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors"
                   onClick={() => setShowPass(v => !v)}>
                   {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
-            <button type="submit" className="btn-primary w-full flex items-center justify-center gap-2 py-3 mt-2" disabled={loading}>
+            <button type="submit" data-testid="login-submit" className="btn-primary w-full flex items-center justify-center gap-2 py-3 mt-2" disabled={loading}>
               {loading ? <Spinner size="sm" /> : null}
               {loading ? 'Entrando...' : 'Entrar'}
             </button>

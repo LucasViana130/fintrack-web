@@ -37,7 +37,7 @@ export default function Sidebar({ onClose }) {
           </div>
           <span className="font-display text-lg font-bold text-white">FinTrack</span>
         </div>
-        <button className="lg:hidden text-slate-400 hover:text-white" onClick={onClose}>
+        <button className="lg:hidden text-slate-400 hover:text-white" aria-label="Fechar menu" onClick={onClose}>
           <X size={20} />
         </button>
       </div>
@@ -48,6 +48,7 @@ export default function Sidebar({ onClose }) {
           <NavLink
             key={to}
             to={to}
+            data-testid={`nav-${to.slice(1)}`}
             onClick={onClose}
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
@@ -67,6 +68,7 @@ export default function Sidebar({ onClose }) {
       <div className="px-3 py-4 border-t border-white/5 space-y-1">
         <NavLink
           to="/settings"
+          data-testid="nav-settings"
           onClick={onClose}
           className={({ isActive }) =>
             `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
@@ -81,6 +83,7 @@ export default function Sidebar({ onClose }) {
         </NavLink>
 
         <button
+          data-testid="logout-button"
           onClick={() => { handleLogout(); onClose() }}
           className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium w-full text-left text-slate-400 hover:text-red-400 hover:bg-red-500/5 transition-all duration-150"
         >

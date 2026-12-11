@@ -13,6 +13,7 @@ export default function AppLayout() {
   return (
     <div className="flex min-h-screen bg-surface">
       <button
+        aria-label="Abrir menu"
         className="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-full bg-surface-100 text-white shadow-lg"
         onClick={() => setIsSidebarOpen(true)}
       >

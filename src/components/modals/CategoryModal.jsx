@@ -42,8 +42,8 @@ export default function CategoryModal({ open, onClose, onSuccess, category }) {
     <Modal open={open} onClose={onClose} title={category ? 'Editar Categoria' : 'Nova Categoria'}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="label">Nome</label>
-          <input className="input" required value={form.name}
+          <label className="label" htmlFor="category-name">Nome</label>
+          <input className="input" id="category-name" data-testid="category-name" required value={form.name}
             onChange={e => set('name', e.target.value)} placeholder="Ex: Academia, Freelance..." />
         </div>
 
@@ -51,7 +51,7 @@ export default function CategoryModal({ open, onClose, onSuccess, category }) {
           <label className="label">Tipo</label>
           <div className="grid grid-cols-2 gap-2">
             {['EXPENSE','INCOME'].map(t => (
-              <button key={t} type="button"
+              <button key={t} type="button" data-testid={`category-type-${t}`} aria-pressed={form.type === t}
                 onClick={() => !category && set('type', t)}
                 className={`py-2.5 rounded-xl text-sm font-medium transition-all border ${
                   form.type === t
@@ -72,7 +72,7 @@ export default function CategoryModal({ open, onClose, onSuccess, category }) {
           <label className="label">Cor</label>
           <div className="flex flex-wrap gap-2">
             {COLORS.map(c => (
-              <button key={c} type="button"
+              <button key={c} type="button" aria-label={`Cor ${c}`} data-testid={`category-color-${c}`}
                 onClick={() => set('color', c)}
                 className={`w-8 h-8 rounded-lg transition-all ${form.color === c ? 'ring-2 ring-white ring-offset-2 ring-offset-surface-50 scale-110' : 'hover:scale-105'}`}
                 style={{ backgroundColor: c }}
@@ -82,8 +82,8 @@ export default function CategoryModal({ open, onClose, onSuccess, category }) {
         </div>
 
         <div className="flex gap-3 pt-2">
-          <button type="button" className="btn-secondary flex-1" onClick={onClose}>Cancelar</button>
-          <button type="submit" className="btn-primary flex-1 flex items-center justify-center gap-2" disabled={loading}>
+          <button type="button" className="btn-secondary flex-1" data-testid="category-cancel" onClick={onClose}>Cancelar</button>
+          <button type="submit" className="btn-primary flex-1 flex items-center justify-center gap-2" data-testid="category-submit" disabled={loading}>
             {loading && <Spinner size="sm" />}
             {category ? 'Salvar' : 'Criar'}
           </button>

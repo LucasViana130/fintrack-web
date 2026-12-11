@@ -14,7 +14,13 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401) {
+    // Um 401 vindo do próprio login/cadastro significa "credencial
+    // errada", não "sessão expirada": nesse caso não redirecionamos,
+    // porque recarregar a página apagaria o toast com o erro antes de
+    // a pessoa conseguir ler. Nas demais rotas, 401 encerra a sessão.
+    const url = err.config?.url || ''
+    const ehAutenticacao = url.includes('/auth/login') || url.includes('/auth/register')
+    if (err.response?.status === 401 && !ehAutenticacao) {
       localStorage.removeItem('fintrack_token')
       localStorage.removeItem('fintrack_user')
       window.location.href = '/login'

@@ -43,21 +43,21 @@ export default function RegisterPage() {
           <h2 className="font-display text-lg font-semibold text-white mb-5">Criar conta</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="label">Nome completo</label>
-              <input className="input" required autoFocus value={form.name}
+              <label className="label" htmlFor="register-name">Nome completo</label>
+              <input className="input" id="register-name" data-testid="register-name" required autoFocus autoComplete="name" value={form.name}
                 onChange={e => set('name', e.target.value)} placeholder="Seu nome" />
             </div>
             <div>
-              <label className="label">E-mail</label>
-              <input className="input" type="email" required value={form.email}
+              <label className="label" htmlFor="register-email">E-mail</label>
+              <input className="input" id="register-email" data-testid="register-email" type="email" required autoComplete="email" value={form.email}
                 onChange={e => set('email', e.target.value)} placeholder="seu@email.com" />
             </div>
             <div>
-              <label className="label">Senha</label>
-              <input className="input" type="password" required minLength={8} value={form.password}
+              <label className="label" htmlFor="register-password">Senha</label>
+              <input className="input" id="register-password" data-testid="register-password" type="password" required minLength={8} autoComplete="new-password" value={form.password}
                 onChange={e => set('password', e.target.value)} placeholder="Mínimo 8 caracteres" />
             </div>
-            <button type="submit" className="btn-primary w-full flex items-center justify-center gap-2 py-3 mt-2" disabled={loading}>
+            <button type="submit" data-testid="register-submit" className="btn-primary w-full flex items-center justify-center gap-2 py-3 mt-2" disabled={loading}>
               {loading && <Spinner size="sm" />}
               {loading ? 'Criando...' : 'Criar conta'}
             </button>
