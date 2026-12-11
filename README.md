@@ -89,21 +89,11 @@ cd fintrack-web
 npm install
 ```
 
-### 3. Configure as variáveis de ambiente
+### 3. Variáveis de ambiente (não precisa em dev local)
 
-```bash
-cp .env.example .env
-```
+Com a API rodando localmente (veja o repositório [Fintrack](https://github.com/LucasViana130/Fintrack), `docker compose up`), **não crie `.env`**: sem `VITE_API_URL`, o código chama `/api` e o proxy do Vite encaminha para `http://localhost:8080`, sem erro de CORS. Definir `VITE_API_URL=http://localhost:8080/api` localmente quebra esse fluxo.
 
-Edite o `.env`:
-
-```env
-# Para usar o backend local
-VITE_API_URL=http://localhost:8080/api
-
-# Para usar o backend em produção
-# VITE_API_URL=https://fintrack-production-39f1.up.railway.app/api
-```
+`VITE_API_URL` só é definida em deploy, apontando para a URL pública da API. Detalhes no `.env.example`.
 
 ### 4. Rode o servidor de desenvolvimento
 
