@@ -36,4 +36,26 @@ export const transactionsService = {
   async deleteInstallmentGroup(groupId) {
     await api.delete(`/transactions/installments/${groupId}`)
   },
+
+  // Prévia da importação de extrato: manda o arquivo e recebe cada
+  // linha interpretada (pronta, duplicada ou com erro), sem gravar
+  // nada ainda.
+  async previewImport(file, accountId) {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('accountId', accountId)
+    const { data } = await api.post('/transactions/import/preview', formData, {
+      // Sem Content-Type fixo: o navegador monta o multipart com a
+      // fronteira (boundary) correta a partir do FormData.
+      headers: { 'Content-Type': undefined },
+    })
+    return data
+  },
+
+  // Confirma a importação com as linhas revisadas na prévia. O
+  // servidor grava todas de uma vez, ou nenhuma se algo falhar.
+  async importRows(payload) {
+    const { data } = await api.post('/transactions/import', payload)
+    return data
+  },
 }

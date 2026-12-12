@@ -10,6 +10,7 @@ import TransactionsPage from './pages/TransactionsPage'
 import TransfersPage from './pages/TransfersPage'
 import BudgetsPage from './pages/BudgetsPage'
 import RecurringPage from './pages/RecurringPage'
+import ImportPage from './pages/ImportPage'
 import ReportsPage from './pages/ReportsPage'
 import SettingsPage from './pages/SettingsPage'
 
@@ -30,6 +31,7 @@ export default function App() {
           <Route path="/transfers"    element={<TransfersPage />} />
           <Route path="/budgets"      element={<BudgetsPage />} />
           <Route path="/recurring"    element={<RecurringPage />} />
+          <Route path="/import"       element={<ImportPage />} />
           <Route path="/reports"      element={<ReportsPage />} />
           <Route path="/settings"     element={<SettingsPage />} />
         </Route>
