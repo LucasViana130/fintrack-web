@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, CreditCard, Tags, ArrowLeftRight,
-  BarChart3, Settings, LogOut, TrendingUp, X 
+  BarChart3, Repeat, Settings, LogOut, TrendingUp, X
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import toast from 'react-hot-toast'
@@ -11,6 +11,7 @@ const navItems = [
   { to: '/accounts',     icon: CreditCard,      label: 'Contas' },
   { to: '/categories',   icon: Tags,            label: 'Categorias' },
   { to: '/transactions', icon: ArrowLeftRight,  label: 'Transações' },
+  { to: '/transfers',    icon: Repeat,          label: 'Transferências' },
   { to: '/reports',      icon: BarChart3,       label: 'Relatórios' },
 ]
 

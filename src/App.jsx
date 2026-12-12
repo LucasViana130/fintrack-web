@@ -7,6 +7,7 @@ import DashboardPage from './pages/DashboardPage'
 import AccountsPage from './pages/AccountsPage'
 import CategoriesPage from './pages/CategoriesPage'
 import TransactionsPage from './pages/TransactionsPage'
+import TransfersPage from './pages/TransfersPage'
 import ReportsPage from './pages/ReportsPage'
 import SettingsPage from './pages/SettingsPage'
 
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/accounts"     element={<AccountsPage />} />
           <Route path="/categories"   element={<CategoriesPage />} />
           <Route path="/transactions" element={<TransactionsPage />} />
+          <Route path="/transfers"    element={<TransfersPage />} />
           <Route path="/reports"      element={<ReportsPage />} />
           <Route path="/settings"     element={<SettingsPage />} />
         </Route>
