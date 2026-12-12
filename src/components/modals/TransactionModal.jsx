@@ -4,10 +4,22 @@ import Spinner from '../ui/Spinner'
 import { transactionsService } from '../../services/transactions.service'
 import { accountsService } from '../../services/accounts.service'
 import { categoriesService } from '../../services/categories.service'
-import { today } from '../../utils/format'
+import { today, formatCurrency } from '../../utils/format'
 import toast from 'react-hot-toast'
 
-const EMPTY = { accountId: '', categoryId: '', type: 'EXPENSE', amount: '', description: '', date: today() }
+const EMPTY = { accountId: '', categoryId: '', type: 'EXPENSE', amount: '', description: '', date: today(), installment: false, installments: 2 }
+
+// Prévia da divisão, espelhando a regra do servidor: total em
+// centavos, resto distribuído um centavo nas primeiras parcelas.
+// Assim o que a tela promete é exatamente o que será criado.
+function installmentPreview(totalAmount, installments) {
+  const totalCents = Math.round(parseFloat(totalAmount) * 100)
+  if (!totalCents || totalCents <= 0 || !installments) return null
+  const base = Math.floor(totalCents / installments)
+  const remainder = totalCents % installments
+  if (remainder === 0) return `${installments}x de ${formatCurrency(base / 100)}`
+  return `${remainder}x de ${formatCurrency((base + 1) / 100)} e ${installments - remainder}x de ${formatCurrency(base / 100)}`
+}
 
 export default function TransactionModal({ open, onClose, onSuccess, transaction }) {
   const [form, setForm]           = useState(EMPTY)
@@ -30,6 +42,8 @@ export default function TransactionModal({ open, onClose, onSuccess, transaction
         amount:      transaction.amount,
         description: transaction.description || '',
         date:        transaction.date,
+        installment: false,
+        installments: 2,
       })
     } else {
       setForm(EMPTY)
@@ -42,11 +56,31 @@ export default function TransactionModal({ open, onClose, onSuccess, transaction
     e.preventDefault()
     setLoading(true)
     try {
-      const payload = { ...form, amount: parseFloat(form.amount), accountId: +form.accountId, categoryId: +form.categoryId }
       if (transaction) {
+        const payload = {
+          accountId: +form.accountId, categoryId: +form.categoryId, type: form.type,
+          amount: parseFloat(form.amount), description: form.description, date: form.date,
+        }
         await transactionsService.update(transaction.id, payload)
         toast.success('Transação atualizada!')
+      } else if (form.installment) {
+        // No parcelado, o campo de valor é o TOTAL da compra e a data
+        // é a da primeira parcela; quem divide é o servidor.
+        await transactionsService.createInstallments({
+          accountId: +form.accountId,
+          categoryId: +form.categoryId,
+          type: form.type,
+          totalAmount: parseFloat(form.amount),
+          installments: +form.installments,
+          description: form.description,
+          firstDate: form.date,
+        })
+        toast.success(`Parcelamento registrado em ${form.installments}x!`)
       } else {
+        const payload = {
+          accountId: +form.accountId, categoryId: +form.categoryId, type: form.type,
+          amount: parseFloat(form.amount), description: form.description, date: form.date,
+        }
         await transactionsService.create(payload)
         toast.success('Transação registrada!')
       }
@@ -82,12 +116,36 @@ export default function TransactionModal({ open, onClose, onSuccess, transaction
           ))}
         </div>
 
+        {/* Parcelado: só ao criar; editar uma parcela mexe só nela */}
+        {!transaction && (
+          <div className="flex items-center justify-between gap-3">
+            <label className="label mb-0" htmlFor="transaction-installment">Parcelado</label>
+            <input type="checkbox" id="transaction-installment" data-testid="transaction-installment"
+              className="w-5 h-5 accent-emerald-500 cursor-pointer"
+              checked={form.installment} onChange={e => set('installment', e.target.checked)} />
+          </div>
+        )}
+
         {/* Valor */}
         <div>
-          <label className="label" htmlFor="transaction-amount">Valor (R$)</label>
+          <label className="label" htmlFor="transaction-amount">{form.installment ? 'Valor total (R$)' : 'Valor (R$)'}</label>
           <input className="input" id="transaction-amount" data-testid="transaction-amount" type="number" step="0.01" min="0.01" required
             value={form.amount} onChange={e => set('amount', e.target.value)} placeholder="0,00" />
         </div>
+
+        {form.installment && !transaction && (
+          <div>
+            <label className="label" htmlFor="transaction-installments">Número de parcelas</label>
+            <input className="input" id="transaction-installments" data-testid="transaction-installments"
+              type="number" step="1" min="2" max="48" required
+              value={form.installments} onChange={e => set('installments', e.target.value)} />
+            {installmentPreview(form.amount, +form.installments) && (
+              <p className="text-sm text-slate-400 mt-1.5" data-testid="transaction-installment-preview">
+                {installmentPreview(form.amount, +form.installments)}
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Conta */}
         <div>
@@ -109,10 +167,10 @@ export default function TransactionModal({ open, onClose, onSuccess, transaction
 
         {/* Data */}
         <div>
-          <label className="label" htmlFor="transaction-date">Data</label>
+          <label className="label" htmlFor="transaction-date">{form.installment ? 'Data da primeira parcela' : 'Data'}</label>
           <input className="input" id="transaction-date" data-testid="transaction-date" type="date" required
             value={form.date} onChange={e => set('date', e.target.value)}
-            max={today()} />
+            max={form.installment ? undefined : today()} />
         </div>
 
         {/* Descrição */}

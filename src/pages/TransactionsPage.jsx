@@ -5,11 +5,31 @@ import { categoriesService } from '../services/categories.service'
 import { accountsService } from '../services/accounts.service'
 import TransactionModal from '../components/modals/TransactionModal'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
+import Modal from '../components/ui/Modal'
 import EmptyState from '../components/ui/EmptyState'
 import Spinner from '../components/ui/Spinner'
 import { formatCurrency, formatDate, firstDayOfMonth, lastDayOfMonth } from '../utils/format'
 import toast from 'react-hot-toast'
 import clsx from 'clsx'
+
+// A descrição da parcela já vem do servidor com o sufixo "(i/N)";
+// na tela o selo ao lado mostra isso, então o sufixo sai do texto
+// para não aparecer duplicado.
+function displayDescription(t) {
+  if (!t.description) return '—'
+  if (!t.installmentGroupId) return t.description
+  return t.description.replace(/\s*\(\d+\/\d+\)$/, '') || '—'
+}
+
+function InstallmentBadge({ transaction }) {
+  if (!transaction.installmentGroupId) return null
+  return (
+    <span data-testid="installment-badge"
+      className="ml-2 inline-flex items-center rounded-md bg-sky-500/15 text-sky-400 border border-sky-500/30 px-1.5 py-0.5 text-[11px] font-medium align-middle">
+      {transaction.installmentNumber}/{transaction.installmentTotal}
+    </span>
+  )
+}
 
 export default function TransactionsPage() {
   const [transactions, setTrans] = useState([])
@@ -49,11 +69,18 @@ export default function TransactionsPage() {
       .then(([cats, accs]) => { setCategories(cats); setAccounts(accs) })
   }, [])
 
-  async function handleDelete() {
+  // scope: 'one' apaga só a parcela clicada; 'group' apaga o
+  // parcelamento inteiro. Transação comum usa sempre 'one'.
+  async function handleDelete(scope = 'one') {
     setDelLoading(true)
     try {
-      await transactionsService.delete(deleting.id)
-      toast.success('Transação deletada!')
+      if (scope === 'group') {
+        await transactionsService.deleteInstallmentGroup(deleting.installmentGroupId)
+        toast.success('Parcelamento deletado!')
+      } else {
+        await transactionsService.delete(deleting.id)
+        toast.success('Transação deletada!')
+      }
       setDeleting(null)
       load()
     } catch { toast.error('Erro ao deletar') }
@@ -134,7 +161,7 @@ export default function TransactionsPage() {
                   {transactions.map(t => (
                     <tr key={t.id} data-testid="transaction-row" className="hover:bg-white/2 transition-colors group">
                       <td className="px-4 py-3 text-sm text-slate-400 font-mono">{formatDate(t.date)}</td>
-                      <td className="px-4 py-3 text-sm text-slate-200 max-w-xs truncate">{t.description || '—'}</td>
+                      <td className="px-4 py-3 text-sm text-slate-200 max-w-xs truncate">{displayDescription(t)}<InstallmentBadge transaction={t} /></td>
                       <td className="px-4 py-3 text-sm text-slate-400">{t.account?.name}</td>
                       <td className="px-4 py-3">
                         <span className="flex items-center gap-1.5 text-sm text-slate-300">
@@ -178,7 +205,7 @@ export default function TransactionsPage() {
                       {t.type === 'INCOME' ? '+' : '-'}{formatCurrency(t.amount)}
                     </span>
                   </div>
-                  <p className="text-sm font-medium text-slate-200 truncate mb-1">{t.description || '—'}</p>
+                  <p className="text-sm font-medium text-slate-200 truncate mb-1">{displayDescription(t)}<InstallmentBadge transaction={t} /></p>
                   <div className="flex items-center justify-between text-xs text-slate-500">
                     <span className="flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full flex-shrink-0"
@@ -211,9 +238,33 @@ export default function TransactionsPage() {
 
       <TransactionModal open={showModal} onClose={() => { setShowModal(false); setEditing(null) }}
         onSuccess={load} transaction={editing} />
-      <ConfirmDialog open={!!deleting} onClose={() => setDeleting(null)} onConfirm={handleDelete}
-        loading={delLoading} title="Deletar transação"
-        message={`Tem certeza que deseja deletar esta transação de ${formatCurrency(deleting?.amount)}? Esta ação não pode ser desfeita.`} />
+      {deleting?.installmentGroupId ? (
+        <Modal open onClose={() => setDeleting(null)} title="Deletar parcela" size="sm">
+          <p className="text-slate-400 text-sm mb-6">
+            Esta é a parcela {deleting.installmentNumber} de {deleting.installmentTotal} de{' '}
+            {formatCurrency(deleting.amount)}. Quer deletar só esta parcela ou o parcelamento
+            inteiro? Esta ação não pode ser desfeita.
+          </p>
+          <div className="flex flex-col gap-2">
+            <button className="btn-danger" data-testid="delete-installment-group"
+              onClick={() => handleDelete('group')} disabled={delLoading}>
+              Deletar todas as {deleting.installmentTotal} parcelas
+            </button>
+            <button className="btn-secondary" data-testid="delete-installment-one"
+              onClick={() => handleDelete('one')} disabled={delLoading}>
+              Deletar só esta parcela
+            </button>
+            <button className="btn-ghost" data-testid="confirm-dialog-cancel"
+              onClick={() => setDeleting(null)} disabled={delLoading}>
+              Cancelar
+            </button>
+          </div>
+        </Modal>
+      ) : (
+        <ConfirmDialog open={!!deleting} onClose={() => setDeleting(null)} onConfirm={() => handleDelete('one')}
+          loading={delLoading} title="Deletar transação"
+          message={`Tem certeza que deseja deletar esta transação de ${formatCurrency(deleting?.amount)}? Esta ação não pode ser desfeita.`} />
+      )}
     </div>
   )
 }

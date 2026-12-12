@@ -24,4 +24,16 @@ export const transactionsService = {
   async delete(id) {
     await api.delete(`/transactions/${id}`)
   },
+
+  // Cria a compra parcelada inteira de uma vez; o servidor divide o
+  // valor total entre as parcelas e devolve todas elas.
+  async createInstallments(payload) {
+    const { data } = await api.post('/transactions/installments', payload)
+    return data
+  },
+
+  // Apaga o parcelamento inteiro (todas as parcelas do grupo).
+  async deleteInstallmentGroup(groupId) {
+    await api.delete(`/transactions/installments/${groupId}`)
+  },
 }
