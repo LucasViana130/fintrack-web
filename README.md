@@ -1,184 +1,110 @@
 <div align="center">
 
-# 💳 FinTrack Web
+# FinTrack Web
 
-### Frontend — Interface de Controle Financeiro Pessoal
+Interface de um sistema de controle financeiro pessoal.
 
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38BDF8?style=flat-square&logo=tailwindcss)](https://tailwindcss.com/)
-[![Vercel](https://img.shields.io/badge/Deploy-Vercel-black?style=flat-square&logo=vercel)](https://vercel.com)
+[![CI frontend](https://github.com/LucasViana130/fintrack-web/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasViana130/fintrack-web/actions/workflows/ci.yml)
+[![E2E e API](https://github.com/LucasViana130/fintrack-web/actions/workflows/e2e.yml/badge.svg)](https://github.com/LucasViana130/fintrack-web/actions/workflows/e2e.yml)
+[![Deploy](https://img.shields.io/badge/Deploy-Vercel-black?style=flat-square&logo=vercel)](https://vercel.com)
 
-**[🌐 Ver aplicação ao vivo](https://fintrack-web-rosy.vercel.app/)** •
-**[⚙️ Repositório Backend](https://github.com/LucasViana130/Fintrack)** •
-**[📖 Documentação da API](https://fintrack-production-39f1.up.railway.app/swagger-ui.html)**
+[Aplicação](https://fintrack-web-rosy.vercel.app) ·
+[Repositório do backend](https://github.com/LucasViana130/Fintrack)
 
 </div>
 
----
+## Sobre
 
-## 📌 Sobre o projeto
+Aplicação React que consome a [FinTrack API](https://github.com/LucasViana130/Fintrack): contas, categorias, transações, transferências, orçamentos, recorrentes, parcelamento, importação de extrato e relatórios com gráficos. Em produção roda na Vercel e chama a API no Render; os dois em planos gratuitos. Como a API hiberna após um período sem uso, o primeiro acesso depois de um tempo parado pode demorar cerca de um minuto para carregar os dados.
 
-O **FinTrack Web** é a interface de usuário do sistema de controle financeiro pessoal. Construído com React 18 e Vite, consome a [FinTrack API](https://github.com/LucasViana130/Fintrack) para oferecer uma experiência completa de gestão financeira.
+## Telas e funcionalidades
 
-> Este projeto é a camada de **frontend**. A API que alimenta esta interface está em [Fintrack (backend)](https://github.com/LucasViana130/Fintrack).
+| Rota | Tela |
+| --- | --- |
+| `/login`, `/register` | Acesso e cadastro |
+| `/dashboard` | Resumo do mês, evolução do saldo e despesas por categoria |
+| `/accounts` | Contas e saldos |
+| `/categories` | Categorias de receita e despesa |
+| `/transactions` | Transações com filtros; criação avulsa ou parcelada, com prévia das parcelas e selo `i/N` |
+| `/transfers` | Transferências entre contas |
+| `/budgets` | Orçamentos por categoria, com barra de progresso que muda de cor ao se aproximar e ao passar do limite |
+| `/recurring` | Regras de transações recorrentes (pausar, reativar, editar, excluir) |
+| `/import` | Importação de extrato CSV com tabela de revisão: cada linha vem marcada como pronta, duplicada ou com erro, e a categoria pode ser ajustada antes de confirmar |
+| `/reports` | Relatórios do período com gráficos |
+| `/settings` | Perfil, troca de nome e de senha (exige a senha atual) |
 
----
+Detalhes de uso: valores e datas formatados em pt-BR, formulários com rótulos associados aos campos e modais com `role="dialog"`, retorno visual com toasts para sucesso e erro, e layouts próprios para telas pequenas na lista de transações.
 
-## ✨ Funcionalidades
+## Como rodar
 
-| Módulo | Funcionalidades |
-|--------|----------------|
-| **Autenticação** | Cadastro, login com JWT, proteção de rotas |
-| **Dashboard** | Visão geral financeira, gráficos de evolução, últimas transações |
-| **Contas** | Criar e gerenciar contas bancárias com saldo em tempo real |
-| **Categorias** | Categorias padrão do sistema + criação de personalizadas |
-| **Transações** | Registrar receitas e despesas com filtros avançados e paginação |
-| **Relatórios** | Gráficos de evolução mensal e despesas por categoria com percentuais |
-| **Configurações** | Editar nome e senha do perfil |
-
----
-
-## 🖥️ Telas
-
-### Dashboard
-Visão consolidada com cards de saldo, gráfico de evolução dos últimos 12 meses, despesas por categoria e últimas transações.
-
-### Transações
-Tabela com filtros por tipo, categoria, conta e período. Paginação automática. Ações de editar e deletar inline.
-
-### Relatórios
-Navegação por mês/ano, gráfico de área empilhada (receitas vs despesas vs saldo), gráfico de pizza por categoria e barra de progresso por categoria.
-
----
-
-## 🛠️ Stack de tecnologias
-
-| Tecnologia | Versão | Função |
-|---|---|---|
-| React | 18.3 | Biblioteca de interface |
-| Vite | 6.0 | Build tool e servidor de desenvolvimento |
-| React Router | 6.28 | Navegação entre páginas |
-| Tailwind CSS | 3.4 | Estilização utilitária |
-| Recharts | 2.13 | Gráficos interativos |
-| Axios | 1.7 | Requisições HTTP com interceptors JWT |
-| React Hot Toast | 2.4 | Notificações de feedback |
-| Lucide React | 0.469 | Ícones |
-| clsx | 2.1 | Classes condicionais |
-
----
-
-## ⚙️ Como rodar localmente
-
-### Pré-requisitos
-
-- Node.js 18+
-- npm ou yarn
-- [FinTrack API](https://github.com/LucasViana130/Fintrack) rodando localmente ou em produção
-
-### 1. Clone o repositório
-
-```bash
-git clone https://github.com/LucasViana130/fintrack-web.git
-cd fintrack-web
-```
-
-### 2. Instale as dependências
+Pré-requisitos: Node.js e a API rodando localmente (o caminho mais simples é o `docker compose` do repositório do backend).
 
 ```bash
 npm install
-```
-
-### 3. Variáveis de ambiente (não precisa em dev local)
-
-Com a API rodando localmente (veja o repositório [Fintrack](https://github.com/LucasViana130/Fintrack), `docker compose up`), **não crie `.env`**: sem `VITE_API_URL`, o código chama `/api` e o proxy do Vite encaminha para `http://localhost:8080`, sem erro de CORS. Definir `VITE_API_URL=http://localhost:8080/api` localmente quebra esse fluxo.
-
-`VITE_API_URL` só é definida em deploy, apontando para a URL pública da API. Detalhes no `.env.example`.
-
-### 4. Rode o servidor de desenvolvimento
-
-```bash
 npm run dev
 ```
 
-Acesse `http://localhost:5173`
+A interface sobe em `http://localhost:5173`. Em desenvolvimento **não** defina `VITE_API_URL`: sem ela, o código chama o caminho relativo `/api` e o proxy do Vite (`vite.config.js`) encaminha para a API em `http://localhost:8080`. Como o navegador enxerga tudo na mesma origem, não há erro de CORS. Definir `VITE_API_URL=http://localhost:8080/api` localmente quebra esse fluxo, porque o navegador passa a chamar a API direto, em outra origem.
 
-> 💡 O Vite tem proxy configurado — requisições para `/api` vão automaticamente para `localhost:8080` em desenvolvimento, sem problemas de CORS.
-
----
-
-## 📁 Estrutura de pastas
-
-```
-src/
-├── components/
-│   ├── charts/       → BalanceEvolutionChart, ExpensesByCategoryChart
-│   ├── layout/       → Sidebar, AppLayout
-│   ├── modals/       → TransactionModal, AccountModal, CategoryModal
-│   └── ui/           → Spinner, SkeletonCard, EmptyState, Modal
-├── context/
-│   └── AuthContext.jsx  → Estado global de autenticação
-├── pages/
-│   ├── AuthPages.jsx    → Login e Register
-│   ├── DashboardPage.jsx
-│   └── Pages.jsx        → Transactions, Accounts, Categories, Reports, Settings
-├── services/
-│   ├── api.js           → Axios com interceptors JWT
-│   ├── auth.service.js  → Login, register, perfil
-│   └── services.js      → Accounts, Categories, Transactions, Reports
-└── utils/
-    └── format.js        → Formatação de moeda, datas, constantes
-```
-
----
-
-## 🔐 Autenticação
-
-O frontend usa **JWT stateless**:
-
-1. Após o login, o token é salvo no `localStorage` como `fintrack_token`
-2. O interceptor do Axios injeta automaticamente `Authorization: Bearer {token}` em toda requisição
-3. Se o backend retornar `401`, o interceptor limpa o localStorage e redireciona para `/login`
-4. Rotas protegidas verificam autenticação via `AuthContext` — usuários não autenticados são redirecionados para `/login`
-
----
-
-## 🚀 Deploy na Vercel
-
-### 1. Importe o repositório na Vercel
-
-Acesse [vercel.com](https://vercel.com) → **Add New Project** → importe este repositório.
-
-### 2. Configure a variável de ambiente
-
-| Name | Value |
-|------|-------|
-| `VITE_API_URL` | `https://fintrack-production-39f1.up.railway.app/api` |
-
-### 3. Deploy
-
-Clique em **Deploy**. A Vercel detecta automaticamente que é Vite.
-
-> O arquivo `vercel.json` já está configurado para SPA routing — todas as rotas funcionam corretamente ao acessar diretamente.
-
-### Deploy automático
-
-Todo push para a branch `main` dispara um novo deploy automaticamente.
-
----
-
-## 📦 Scripts disponíveis
+Em produção, `VITE_API_URL` aponta para a URL pública da API, incluindo o sufixo `/api`:
 
 ```bash
-npm run dev      # Servidor de desenvolvimento (http://localhost:5173)
-npm run build    # Build para produção (gera pasta dist/)
-npm run preview  # Preview do build de produção
+VITE_API_URL=https://fintrack-api-xgyn.onrender.com/api
 ```
----
 
-<div align="center">
+```bash
+npm run build    # build de produção em dist/
+npm run preview  # serve o build localmente
+```
 
-**[🌐 Ver ao vivo](https://fintrack-web-rosy.vercel.app/)** •
-**[⚙️ Ver o Backend](https://github.com/LucasViana130/Fintrack)**
+## Sessão
 
-</div>
+O token de acesso dura 15 minutos; quem mantém a pessoa logada é o refresh token, de 7 dias, que rotaciona a cada renovação. A renovação é invisível: quando uma requisição recebe 401 por expiração, o interceptor do Axios renova a sessão e repete a requisição original com o token novo. Se a renovação falhar, a sessão é limpa e a pessoa volta para o login. O logout avisa o servidor para revogar a sessão e limpa os dados locais.
+
+A peça delicada é a fila de renovação. Quando o acesso expira, é comum várias requisições falharem ao mesmo tempo, porque a tela carrega contas, categorias e transações juntas. Sem coordenação, cada uma dispararia o próprio refresh — e, como o refresh token rotaciona a cada uso, a segunda chamada reusaria um token já revogado, o que o servidor trata como roubo e derruba a sessão inteira. Por isso todas as requisições em voo esperam a mesma promessa de renovação e só então repetem com o acesso novo. Um 401 vindo do próprio login ou cadastro não dispara renovação nem redireciona: é credencial errada, e a pessoa precisa ler o erro na tela.
+
+Limitação conhecida: os tokens ficam no `localStorage`, então um XSS conseguiria lê-los. Mover o refresh token para cookie `httpOnly` é o próximo passo de endurecimento e exige mudanças nos dois lados.
+
+## Testes
+
+A suíte Playwright tem 29 testes em dois projetos:
+
+- **`api`** (`e2e/api/`): testes que falam direto com a API usando o `request` do Playwright, sem navegador.
+- **`chromium`** (`e2e/fluxos/`): fluxos na interface, em viewport desktop.
+
+Cada teste cria o próprio usuário com e-mail único pela API, então a suíte roda em paralelo e pode ser repetida sem limpar o banco. Nenhuma credencial real é usada.
+
+Pré-requisitos: backend de pé em `http://localhost:8080` com um banco descartável, dependências instaladas e o navegador do Playwright instalado uma única vez. O Vite sobe sozinho durante os testes, pela configuração `webServer` do `playwright.config.js`.
+
+```bash
+npm install
+npx playwright install chromium   # uma única vez
+
+npm run test:e2e        # suíte completa (API + interface)
+npm run test:e2e:api    # só os testes de API, sem navegador
+npm run test:e2e:ui     # só os fluxos de interface
+npm run test:e2e:report # relatório HTML da última execução
+```
+
+Variáveis opcionais: `E2E_API_URL` (padrão `http://localhost:8080/api`) e `E2E_BASE_URL` (padrão `http://localhost:5173`). Mais detalhes em [`e2e/README.md`](e2e/README.md).
+
+No CI (GitHub Actions), um workflow faz o build a cada push e outro sobe PostgreSQL e a API de verdade para rodar a suíte E2E completa. O deploy na Vercel é automático a cada push na `main`.
+
+## Estrutura
+
+```
+src
+├── components   gráficos, layout, modais e peças de interface
+├── context      estado de autenticação
+├── pages        uma página por rota
+├── services     chamadas à API (um módulo por recurso) e o cliente Axios
+└── utils        formatação e helpers
+
+e2e
+├── api          testes diretos contra a API
+├── fluxos       testes de interface
+└── support      fixtures e helpers (usuário único por teste)
+```

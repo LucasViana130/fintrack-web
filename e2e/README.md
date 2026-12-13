@@ -16,8 +16,7 @@ banco deve ser de teste.
 
 1. Backend rodando em `http://localhost:8080` com um banco
    descartável (na máquina de desenvolvimento, o caminho mais
-   simples é o `docker-compose` da Fase 5; até lá, um PostgreSQL
-   local com as variáveis `DB_*` e `JWT_SECRET` definidas).
+   simples é o `docker compose` do repositório do backend).
 2. Dependências do frontend instaladas: `npm install`
 3. Navegador do Playwright, uma única vez:
    `npx playwright install chromium`
