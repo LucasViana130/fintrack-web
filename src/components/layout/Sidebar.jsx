@@ -22,8 +22,8 @@ export default function Sidebar({ onClose }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
 
-  function handleLogout() {
-    logout()
+  async function handleLogout() {
+    await logout()
     toast.success('Até logo!')
     navigate('/login')
   }

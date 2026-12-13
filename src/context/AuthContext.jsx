@@ -27,8 +27,11 @@ export function AuthProvider({ children }) {
     }
   }
 
-  function logout() {
-    authService.logout()
+  async function logout() {
+    // authService.logout limpa a sessão local na hora e tenta revogar
+    // o refresh token no servidor; esperar aqui garante que a
+    // revogação foi tentada antes de navegar para o login.
+    await authService.logout()
     setUser(null)
   }
 
