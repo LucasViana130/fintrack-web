@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, CreditCard, Tags, ArrowLeftRight,
-  BarChart3, Repeat, Target, CalendarClock, Upload, Settings, LogOut, TrendingUp, X
+  BarChart3, Repeat, Target, PiggyBank, CalendarClock, Upload, Settings, LogOut, TrendingUp, X
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import toast from 'react-hot-toast'
@@ -13,6 +13,7 @@ const navItems = [
   { to: '/transactions', icon: ArrowLeftRight,  label: 'Transações' },
   { to: '/transfers',    icon: Repeat,          label: 'Transferências' },
   { to: '/budgets',      icon: Target,          label: 'Orçamentos' },
+  { to: '/goals',        icon: PiggyBank,       label: 'Metas' },
   { to: '/recurring',    icon: CalendarClock,   label: 'Recorrentes' },
   { to: '/import',       icon: Upload,          label: 'Importar extrato' },
   { to: '/reports',      icon: BarChart3,       label: 'Relatórios' },

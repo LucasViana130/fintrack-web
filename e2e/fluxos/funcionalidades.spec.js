@@ -1,7 +1,7 @@
 // Testes de fluxo: telas das funcionalidades novas.
 //
-// Um fluxo feliz por tela — transferências, orçamentos,
-// recorrentes, parcelamento no formulário de transação e
+// Um fluxo feliz por tela — transferências, orçamentos, metas de
+// economia, recorrentes, parcelamento no formulário de transação e
 // importação CSV. As regras finas (duplicidade, soma das parcelas,
 // geração de ocorrências) já estão cobertas no projeto de API;
 // aqui o que importa é a pessoa conseguir completar o caminho
@@ -39,6 +39,15 @@ function mesPassado() {
   data.setDate(1)
   data.setMonth(data.getMonth() - 1)
   return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}`
+}
+
+// Data daqui a N meses no formato yyyy-MM-dd (dia 15): o aporte
+// mensal sugerido da meta conta meses-calendário restantes.
+function dataDeslocadaMeses(meses) {
+  const data = new Date()
+  data.setDate(15)
+  data.setMonth(data.getMonth() + meses)
+  return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}-15`
 }
 
 test.describe.serial('Fluxo: funcionalidades', () => {
@@ -132,6 +141,44 @@ test.describe.serial('Fluxo: funcionalidades', () => {
     await expect(
       page.getByRole('progressbar', { name: `Uso do orçamento de ${categoria.name}` }),
     ).toHaveAttribute('aria-valuenow', '40')
+  })
+
+
+  test('criar uma meta, ver o aporte sugerido e aportar', async ({ page }) => {
+    const nome = `Viagem E2E ${sufixo}`
+
+    await entrar(page)
+    await page.goto('/goals')
+
+    await page.getByTestId('new-goal-button').click()
+    const modal = page.getByRole('dialog', { name: 'Nova Meta' })
+    await modal.getByLabel('Nome da meta').fill(nome)
+    await modal.getByLabel('Valor da meta (R$)').fill('1000')
+    await modal.getByLabel('Já guardado (R$)').fill('250')
+    await modal.getByLabel('Data alvo (opcional)').fill(dataDeslocadaMeses(2))
+    await modal.getByTestId('goal-submit').click()
+
+    await expect(page.getByText('Meta criada!')).toBeVisible()
+    const card = page.getByTestId('goal-card').filter({ hasText: nome })
+    await expect(card).toBeVisible()
+    await expect(card).toContainText(/250,00/)
+    await expect(card).toContainText(/1\.000,00/)
+    await expect(card).toContainText(/25,0%/)
+    // Faltam 750 em 2 meses: o card sugere guardar 375 por mês.
+    await expect(card).toContainText(/375,00\/mês/)
+    await expect(
+      page.getByRole('progressbar', { name: `Progresso da meta ${nome}` }),
+    ).toHaveAttribute('aria-valuenow', '25')
+
+    // Aportar 250 leva a meta à metade.
+    await card.getByTestId('goal-deposit-button').click()
+    const aporte = page.getByRole('dialog', { name: `Aportar em ${nome}` })
+    await aporte.getByLabel('Valor (R$)').fill('250')
+    await aporte.getByTestId('goal-deposit-submit').click()
+
+    await expect(page.getByText('Aporte registrado!')).toBeVisible()
+    await expect(card).toContainText(/500,00/)
+    await expect(card).toContainText(/50,0%/)
   })
 
   test('criar uma recorrente e ver a ocorrência gerada nas transações', async ({ page }) => {

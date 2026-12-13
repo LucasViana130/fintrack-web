@@ -1,7 +1,8 @@
 // Testes de API: funcionalidades de domínio e sessão.
 //
-// Cobrem transferências, orçamentos, recorrentes, parcelamento,
-// importação CSV e refresh token — as regras que a interface só
+// Cobrem transferências, orçamentos, metas de economia,
+// recorrentes, parcelamento, importação CSV e refresh token — as
+// regras que a interface só
 // desenha, mas quem garante é o servidor (saldo, duplicidade,
 // geração de ocorrências, rotação de token).
 //
@@ -44,6 +45,16 @@ function hojeBr() {
   const dd = String(data.getDate()).padStart(2, '0')
   const mm = String(data.getMonth() + 1).padStart(2, '0')
   return `${dd}/${mm}/${data.getFullYear()}`
+}
+
+// Data daqui a N meses no formato yyyy-MM-dd (dia 15 para não
+// esbarrar em fim de mês): a meta com prazo conta meses-calendário,
+// então +2 meses significa exatamente dois aportes mensais.
+function dataDeslocadaMeses(meses) {
+  const data = new Date()
+  data.setDate(15)
+  data.setMonth(data.getMonth() + meses)
+  return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}-15`
 }
 
 test.describe.serial('API: funcionalidades', () => {
@@ -320,6 +331,64 @@ test.describe.serial('API: funcionalidades', () => {
     expect(descricoes).toContain(descricaoNova)
     // A duplicada continua existindo uma vez só: a do cadastro manual.
     expect(descricoes.filter((d) => d === descricaoDuplicada)).toHaveLength(1)
+  })
+
+
+  test('meta de economia calcula progresso e aporte mensal; aporte, retirada e isolamento', async ({ request }) => {
+    const nome = `Meta E2E ${sufixo}`
+    const resposta = await request.post(`${API_URL}/savings-goals`, {
+      headers: auth(usuario.token),
+      data: {
+        name: nome,
+        targetAmount: 1000,
+        currentAmount: 250,
+        targetDate: dataDeslocadaMeses(2),
+      },
+    })
+    expect(resposta.status()).toBe(201)
+    const meta = await resposta.json()
+    expect(Number(meta.progressPercent)).toBe(25)
+    expect(Number(meta.remainingAmount)).toBe(750)
+    expect(meta.monthsRemaining).toBe(2)
+    expect(Number(meta.suggestedMonthlyAmount)).toBe(375)
+
+    // Aporte soma e a resposta já vem recalculada.
+    const aporte = await request.post(`${API_URL}/savings-goals/${meta.id}/deposits`, {
+      headers: auth(usuario.token),
+      data: { amount: 250 },
+    })
+    expect(aporte.status()).toBe(200)
+    const depoisDoAporte = await aporte.json()
+    expect(Number(depoisDoAporte.currentAmount)).toBe(500)
+    expect(Number(depoisDoAporte.progressPercent)).toBe(50)
+
+    // Retirar mais do que foi guardado é recusado.
+    const retirada = await request.post(`${API_URL}/savings-goals/${meta.id}/deposits`, {
+      headers: auth(usuario.token),
+      data: { amount: -501 },
+    })
+    expect(retirada.status()).toBe(400)
+
+    // Meta de outro usuário: consultar e aportar respondem 404.
+    const alheia = await request.get(`${API_URL}/savings-goals/${meta.id}`, {
+      headers: auth(outroUsuario.token),
+    })
+    expect(alheia.status()).toBe(404)
+    const aporteAlheio = await request.post(`${API_URL}/savings-goals/${meta.id}/deposits`, {
+      headers: auth(outroUsuario.token),
+      data: { amount: 10 },
+    })
+    expect(aporteAlheio.status()).toBe(404)
+
+    // Excluir tira a meta da listagem.
+    const exclusao = await request.delete(`${API_URL}/savings-goals/${meta.id}`, {
+      headers: auth(usuario.token),
+    })
+    expect(exclusao.status()).toBe(204)
+    const lista = await request.get(`${API_URL}/savings-goals`, {
+      headers: auth(usuario.token),
+    })
+    expect((await lista.json()).some((g) => g.id === meta.id)).toBe(false)
   })
 
   // Por último de propósito: a detecção de reuso revoga a família
