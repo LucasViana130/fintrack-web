@@ -2,7 +2,7 @@
 #
 # Workflow separado do ci.yml de propósito: este aqui é pesado — sobe
 # banco, compila e roda a API do outro repositório, instala navegador
-# e executa os 29 testes do Playwright. Separado, o build rápido do
+# e executa os 40 testes do Playwright. Separado, o build rápido do
 # frontend continua dando retorno em segundos, e uma falha aqui aponta
 # direto para comportamento (fluxo ou regra), não para compilação.
 #
@@ -60,6 +60,14 @@ jobs:
       DB_PASSWORD: senha-de-teste-ci
       JWT_SECRET: segredo-de-teste-do-ci-nao-usar-em-producao
       CORS_ALLOWED_ORIGINS: http://localhost:5173
+      # A suíte cria dezenas de usuários do mesmo IP em poucos
+      # minutos e encostaria no rate limit de produção (cadastro
+      # 30 e login 40 a cada 5 minutos), principalmente com os
+      # retries do CI. Aqui os limites são afrouxados só para o
+      # teste; em produção valem os padrões da aplicação.
+      AUTH_RATE_LIMIT_LOGIN_MAX: "200"
+      AUTH_RATE_LIMIT_REGISTER_MAX: "200"
+      AUTH_RATE_LIMIT_REFRESH_MAX: "200"
       E2E_API_URL: http://localhost:8080/api
       E2E_BASE_URL: http://localhost:5173
 

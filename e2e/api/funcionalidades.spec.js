@@ -1,0 +1,372 @@
+// Testes de API: funcionalidades de domínio e sessão.
+//
+// Cobrem transferências, orçamentos, recorrentes, parcelamento,
+// importação CSV e refresh token — as regras que a interface só
+// desenha, mas quem garante é o servidor (saldo, duplicidade,
+// geração de ocorrências, rotação de token).
+//
+// Diferente dos outros specs, aqui os testes compartilham os mesmos
+// dois usuários e rodam em série. O motivo é o rate limit de
+// cadastro/login por IP: a suíte inteira sai do mesmo endereço, e
+// um usuário novo por teste estouraria o limite no meio da rodada.
+// O isolamento entre testes vem de categorias e descrições únicas
+// por cenário, não de usuário novo. O usuário B existe só para
+// provar o isolamento (conta alheia responde 404).
+
+import { randomUUID } from 'node:crypto'
+import { test, expect, request as playwrightRequest } from '@playwright/test'
+import {
+  API_URL,
+  criarConta,
+  criarCategoria,
+  criarTransacao,
+  criarUsuario,
+  hoje,
+} from '../support/api.js'
+
+function auth(token) {
+  return { Authorization: `Bearer ${token}` }
+}
+
+// Mês no formato yyyy-MM, deslocado de hoje: as recorrentes precisam
+// de um início no passado para já nascerem com ocorrência vencida.
+function mesDeslocado(meses) {
+  const data = new Date()
+  data.setDate(1)
+  data.setMonth(data.getMonth() + meses)
+  return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}`
+}
+
+// Hoje no formato do extrato brasileiro (dd/MM/yyyy), em horário
+// local para não virar o dia perto da meia-noite.
+function hojeBr() {
+  const data = new Date()
+  const dd = String(data.getDate()).padStart(2, '0')
+  const mm = String(data.getMonth() + 1).padStart(2, '0')
+  return `${dd}/${mm}/${data.getFullYear()}`
+}
+
+test.describe.serial('API: funcionalidades', () => {
+  let contexto
+  let usuario
+  let outroUsuario
+  let contaOrigem
+  let contaDestino
+  let contaAlheia
+  let categoriaDespesa
+  // Sufixo único da rodada: descrições e categorias não colidem com
+  // execuções anteriores no mesmo banco descartável.
+  const sufixo = randomUUID().slice(0, 8)
+
+  test.beforeAll(async () => {
+    contexto = await playwrightRequest.newContext()
+    usuario = await criarUsuario(contexto)
+    contaOrigem = await criarConta(contexto, usuario.token, { nome: `Origem ${sufixo}` })
+    contaDestino = await criarConta(contexto, usuario.token, {
+      nome: `Destino ${sufixo}`,
+      tipo: 'SAVINGS',
+    })
+    categoriaDespesa = await criarCategoria(contexto, usuario.token, { tipo: 'EXPENSE' })
+
+    outroUsuario = await criarUsuario(contexto)
+    contaAlheia = await criarConta(contexto, outroUsuario.token, { nome: `Alheia ${sufixo}` })
+  })
+
+  test.afterAll(async () => {
+    await contexto.dispose()
+  })
+
+  async function saldoDaConta(request, contaId) {
+    const resposta = await request.get(`${API_URL}/accounts/${contaId}`, {
+      headers: auth(usuario.token),
+    })
+    expect(resposta.status()).toBe(200)
+    return Number((await resposta.json()).balance)
+  }
+
+  test('transferência move o saldo entre contas e conta alheia responde 404', async ({ request }) => {
+    const saldoOrigemAntes = await saldoDaConta(request, contaOrigem.id)
+    const saldoDestinoAntes = await saldoDaConta(request, contaDestino.id)
+
+    const resposta = await request.post(`${API_URL}/transfers`, {
+      headers: auth(usuario.token),
+      data: {
+        fromAccountId: contaOrigem.id,
+        toAccountId: contaDestino.id,
+        amount: 300,
+        description: `Transferência E2E ${sufixo}`,
+        date: hoje(),
+      },
+    })
+    expect(resposta.status()).toBe(201)
+    const transferencia = await resposta.json()
+    expect(transferencia.fromAccountName).toBe(contaOrigem.name)
+    expect(transferencia.toAccountName).toBe(contaDestino.name)
+
+    // Transferência não é receita nem despesa, mas o saldo das duas
+    // contas tem que refletir a movimentação.
+    expect(await saldoDaConta(request, contaOrigem.id)).toBe(saldoOrigemAntes - 300)
+    expect(await saldoDaConta(request, contaDestino.id)).toBe(saldoDestinoAntes + 300)
+
+    // Conta de outro usuário como destino: 404, sem confirmar que
+    // ela existe — mesmo isolamento do resto da API.
+    const alheia = await request.post(`${API_URL}/transfers`, {
+      headers: auth(usuario.token),
+      data: {
+        fromAccountId: contaOrigem.id,
+        toAccountId: contaAlheia.id,
+        amount: 10,
+        description: 'Tentativa para conta alheia',
+        date: hoje(),
+      },
+    })
+    expect(alheia.status()).toBe(404)
+  })
+
+  test('orçamento calcula gasto, restante e percentual; duplicado responde 400', async ({ request }) => {
+    // Categoria própria para o gasto do mês ser só o deste teste.
+    const categoria = await criarCategoria(request, usuario.token, { tipo: 'EXPENSE' })
+    await criarTransacao(request, usuario.token, {
+      contaId: contaOrigem.id,
+      categoriaId: categoria.id,
+      valor: 200,
+      descricao: `Gasto do orçamento ${sufixo}`,
+    })
+
+    const resposta = await request.post(`${API_URL}/budgets`, {
+      headers: auth(usuario.token),
+      data: { categoryId: categoria.id, monthlyLimit: 500 },
+    })
+    expect(resposta.status()).toBe(201)
+
+    const lista = await request.get(`${API_URL}/budgets`, { headers: auth(usuario.token) })
+    expect(lista.status()).toBe(200)
+    const orcamento = (await lista.json()).find((b) => b.categoryId === categoria.id)
+    expect(orcamento).toBeTruthy()
+    expect(Number(orcamento.spentThisMonth)).toBe(200)
+    expect(Number(orcamento.remaining)).toBe(300)
+    expect(Number(orcamento.percentageUsed)).toBe(40)
+
+    // Um limite por categoria: o segundo cadastro é recusado.
+    const duplicado = await request.post(`${API_URL}/budgets`, {
+      headers: auth(usuario.token),
+      data: { categoryId: categoria.id, monthlyLimit: 800 },
+    })
+    expect(duplicado.status()).toBe(400)
+  })
+
+  test('recorrente vencida gera as ocorrências e regra pausada não gera', async ({ request }) => {
+    const categoria = await criarCategoria(request, usuario.token, { tipo: 'EXPENSE' })
+    const descricao = `Recorrente E2E ${sufixo}`
+
+    // Começando dois meses atrás, no dia 1: já venceram pelo menos
+    // os dois meses passados (e o dia 1 deste mês também).
+    const resposta = await request.post(`${API_URL}/recurring-transactions`, {
+      headers: auth(usuario.token),
+      data: {
+        accountId: contaOrigem.id,
+        categoryId: categoria.id,
+        type: 'EXPENSE',
+        amount: 90,
+        description: descricao,
+        dayOfMonth: 1,
+        startMonth: mesDeslocado(-2),
+        active: true,
+      },
+    })
+    expect(resposta.status()).toBe(201)
+
+    // A geração é preguiçosa: listar transações coloca em dia o que
+    // venceu, sem duplicar mês já gerado.
+    const lista = await request.get(
+      `${API_URL}/transactions?categoryId=${categoria.id}&size=100`,
+      { headers: auth(usuario.token) },
+    )
+    expect(lista.status()).toBe(200)
+    const ocorrencias = (await lista.json()).content.filter((t) => t.description === descricao)
+    expect(ocorrencias.length).toBeGreaterThanOrEqual(2)
+    const meses = ocorrencias.map((t) => t.date.slice(0, 7))
+    expect(new Set(meses).size).toBe(meses.length)
+
+    // Regra já pausada, mesmo com início no passado, não gera nada
+    // e não tem próxima ocorrência.
+    const categoriaPausada = await criarCategoria(request, usuario.token, { tipo: 'EXPENSE' })
+    const descricaoPausada = `Recorrente pausada ${sufixo}`
+    const pausada = await request.post(`${API_URL}/recurring-transactions`, {
+      headers: auth(usuario.token),
+      data: {
+        accountId: contaOrigem.id,
+        categoryId: categoriaPausada.id,
+        type: 'EXPENSE',
+        amount: 50,
+        description: descricaoPausada,
+        dayOfMonth: 1,
+        startMonth: mesDeslocado(-2),
+        active: false,
+      },
+    })
+    expect(pausada.status()).toBe(201)
+    expect((await pausada.json()).nextOccurrence).toBeNull()
+
+    const listaPausada = await request.get(
+      `${API_URL}/transactions?categoryId=${categoriaPausada.id}&size=100`,
+      { headers: auth(usuario.token) },
+    )
+    const geradas = (await listaPausada.json()).content.filter(
+      (t) => t.description === descricaoPausada,
+    )
+    expect(geradas).toHaveLength(0)
+  })
+
+  test('parcelamento em 3x soma o total exato e excluir o grupo apaga tudo', async ({ request }) => {
+    const resposta = await request.post(`${API_URL}/transactions/installments`, {
+      headers: auth(usuario.token),
+      data: {
+        accountId: contaDestino.id,
+        categoryId: categoriaDespesa.id,
+        type: 'EXPENSE',
+        // 100 em 3 não divide redondo: a divisão em centavos tem
+        // que fechar a soma (33,34 + 33,33 + 33,33).
+        totalAmount: 100,
+        installments: 3,
+        description: `Compra parcelada ${sufixo}`,
+        firstDate: hoje(),
+      },
+    })
+    expect(resposta.status()).toBe(201)
+    const parcelas = await resposta.json()
+    expect(parcelas).toHaveLength(3)
+    const soma = parcelas.reduce((total, p) => total + Number(p.amount), 0)
+    expect(soma).toBeCloseTo(100, 2)
+    expect(parcelas.map((p) => p.installmentNumber)).toEqual([1, 2, 3])
+    expect(parcelas.every((p) => p.installmentTotal === 3)).toBe(true)
+
+    const grupoId = parcelas[0].installmentGroupId
+    expect(grupoId).toBeTruthy()
+
+    const exclusao = await request.delete(`${API_URL}/transactions/installments/${grupoId}`, {
+      headers: auth(usuario.token),
+    })
+    expect(exclusao.status()).toBe(204)
+
+    for (const parcela of parcelas) {
+      const consulta = await request.get(`${API_URL}/transactions/${parcela.id}`, {
+        headers: auth(usuario.token),
+      })
+      expect(consulta.status()).toBe(404)
+    }
+  })
+
+  test('importação CSV marca duplicada e erro na prévia e confirma só a linha pronta', async ({ request }) => {
+    const categoria = await criarCategoria(request, usuario.token, { tipo: 'EXPENSE' })
+    const descricaoDuplicada = `Importada duplicada ${sufixo}`
+    const descricaoNova = `Importada nova ${sufixo}`
+
+    // A linha duplicada já existe no banco: mesma conta, data,
+    // valor, tipo e descrição do que vem no arquivo.
+    await criarTransacao(request, usuario.token, {
+      contaId: contaOrigem.id,
+      categoriaId: categoria.id,
+      valor: 77.7,
+      descricao: descricaoDuplicada,
+    })
+
+    const csv = [
+      'data;descricao;valor',
+      `${hojeBr()};${descricaoNova};-88,80`,
+      `${hojeBr()};${descricaoDuplicada};-77,70`,
+      `32/13/2026;Linha quebrada ${sufixo};-10,00`,
+    ].join('\n')
+
+    const previa = await request.post(`${API_URL}/transactions/import/preview`, {
+      headers: auth(usuario.token),
+      multipart: {
+        accountId: String(contaOrigem.id),
+        file: { name: 'extrato.csv', mimeType: 'text/csv', buffer: Buffer.from(csv, 'utf-8') },
+      },
+    })
+    expect(previa.status()).toBe(200)
+    const corpo = await previa.json()
+    expect(corpo.summary).toEqual({ total: 3, ok: 1, duplicates: 1, errors: 1 })
+    const porDescricao = Object.fromEntries(corpo.rows.map((r) => [r.description, r]))
+    expect(porDescricao[descricaoNova].status).toBe('OK')
+    expect(porDescricao[descricaoDuplicada].status).toBe('DUPLICATE')
+
+    // Confirma só a linha pronta, como a tela faz com as marcadas.
+    const linhaPronta = corpo.rows.find((r) => r.status === 'OK')
+    const confirmacao = await request.post(`${API_URL}/transactions/import`, {
+      headers: auth(usuario.token),
+      data: {
+        accountId: contaOrigem.id,
+        rows: [
+          {
+            date: linhaPronta.date,
+            description: linhaPronta.description,
+            amount: linhaPronta.amount,
+            type: linhaPronta.type,
+            categoryId: categoria.id,
+          },
+        ],
+      },
+    })
+    expect(confirmacao.status()).toBe(201)
+    expect((await confirmacao.json()).imported).toBe(1)
+
+    const lista = await request.get(
+      `${API_URL}/transactions?categoryId=${categoria.id}&size=100`,
+      { headers: auth(usuario.token) },
+    )
+    const descricoes = (await lista.json()).content.map((t) => t.description)
+    expect(descricoes).toContain(descricaoNova)
+    // A duplicada continua existindo uma vez só: a do cadastro manual.
+    expect(descricoes.filter((d) => d === descricaoDuplicada)).toHaveLength(1)
+  })
+
+  // Por último de propósito: a detecção de reuso revoga a família
+  // inteira da sessão do usuário compartilhado. O token de acesso
+  // continua válido até expirar, mas nenhum teste depois deste deve
+  // depender do refresh original.
+  test('refresh rotaciona, reuso derruba a família e logout revoga', async ({ request }) => {
+    // O login do beforeAll já devolveu o primeiro refresh.
+    expect(usuario.refreshToken).toBeTruthy()
+
+    const renovacao = await request.post(`${API_URL}/auth/refresh`, {
+      data: { refreshToken: usuario.refreshToken },
+    })
+    expect(renovacao.status()).toBe(200)
+    const parNovo = await renovacao.json()
+    expect(parNovo.token).toBeTruthy()
+    expect(parNovo.refreshToken).toBeTruthy()
+    expect(parNovo.refreshToken).not.toBe(usuario.refreshToken)
+
+    // Reapresentar o refresh antigo é sinal de roubo: 401 e a
+    // família inteira cai, inclusive o token recém-emitido.
+    const reuso = await request.post(`${API_URL}/auth/refresh`, {
+      data: { refreshToken: usuario.refreshToken },
+    })
+    expect(reuso.status()).toBe(401)
+
+    const depoisDoReuso = await request.post(`${API_URL}/auth/refresh`, {
+      data: { refreshToken: parNovo.refreshToken },
+    })
+    expect(depoisDoReuso.status()).toBe(401)
+
+    // Logout revoga a sessão de verdade: login novo, logout com o
+    // refresh dele e a renovação seguinte é recusada.
+    const login = await request.post(`${API_URL}/auth/login`, {
+      data: { email: usuario.email, password: usuario.senha },
+    })
+    expect(login.status()).toBe(200)
+    const { refreshToken } = await login.json()
+
+    const logout = await request.post(`${API_URL}/auth/logout`, {
+      data: { refreshToken },
+    })
+    expect(logout.status()).toBe(204)
+
+    const depoisDoLogout = await request.post(`${API_URL}/auth/refresh`, {
+      data: { refreshToken },
+    })
+    expect(depoisDoLogout.status()).toBe(401)
+  })
+})

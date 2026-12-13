@@ -5,6 +5,16 @@ export function formatCurrency(value) {
   }).format(value ?? 0)
 }
 
+// Percentual no padrão pt-BR (vírgula decimal): "100,0%" e não
+// "100.0%", que é o que o toFixed devolve. Uma casa decimal por
+// padrão, igual ao que as telas já mostravam.
+export function formatPercentage(value, casasDecimais = 1) {
+  return `${Number(value ?? 0).toLocaleString('pt-BR', {
+    minimumFractionDigits: casasDecimais,
+    maximumFractionDigits: casasDecimais,
+  })}%`
+}
+
 export function formatDate(dateStr) {
   if (!dateStr) return '—'
   const [y, m, d] = dateStr.split('-')

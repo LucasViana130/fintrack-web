@@ -46,8 +46,10 @@ export async function criarUsuario(request, { nome = 'Usuário de Teste', senha 
   if (!login.ok()) {
     throw new Error(`Falha ao logar usuário de teste: ${login.status()} ${await login.text()}`)
   }
-  const { token, user } = await login.json()
-  return { nome, email, senha, token, user }
+  const { token, refreshToken, user } = await login.json()
+  // O refreshToken volta junto porque os testes de sessão precisam
+  // dele sem gastar um login extra (login conta no rate limit).
+  return { nome, email, senha, token, refreshToken, user }
 }
 
 export async function criarConta(request, token, { nome = 'Conta de Teste', tipo = 'CHECKING' } = {}) {

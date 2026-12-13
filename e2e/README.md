@@ -7,10 +7,19 @@ Suíte de testes do FinTrack. São dois projetos:
 - **`chromium`** (`e2e/fluxos/`): testes de fluxo na interface, em
   viewport desktop.
 
-Cada teste cria o próprio usuário com e-mail único pela API, então a
-suíte pode rodar em paralelo e ser repetida sem limpar o banco.
-Nenhuma credencial real é usada: as senhas são descartáveis e o
-banco deve ser de teste.
+Quase todo teste cria o próprio usuário com e-mail único pela API,
+então a suíte pode rodar em paralelo e ser repetida sem limpar o
+banco. A exceção são os specs `funcionalidades.spec.js` (API e
+interface), que compartilham usuários e rodam em série para não
+gastar cadastro e login à toa. Nenhuma credencial real é usada: as
+senhas são descartáveis e o banco deve ser de teste.
+
+Atenção ao rate limit de autenticação: uma rodada completa faz
+dezenas de cadastros e logins do mesmo IP em poucos minutos e
+encosta nos limites de produção (cadastro 30, login 40 a cada 5
+minutos). No CI o workflow afrouxa os limites via
+`AUTH_RATE_LIMIT_*`; rodando local contra uma API com os padrões,
+suba a API com esses limites maiores ou espaçe as rodadas.
 
 ## Pré-requisitos
 

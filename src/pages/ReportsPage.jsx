@@ -4,7 +4,7 @@ import { reportsService } from '../services/reports.service'
 import BalanceEvolutionChart from '../components/charts/BalanceEvolutionChart'
 import ExpensesByCategoryChart from '../components/charts/ExpensesByCategoryChart'
 import Spinner from '../components/ui/Spinner'
-import { formatCurrency, currentYearMonth, firstDayOfMonth, lastDayOfMonth } from '../utils/format'
+import { formatCurrency, formatPercentage, currentYearMonth, firstDayOfMonth, lastDayOfMonth } from '../utils/format'
 import clsx from 'clsx'
 
 const MONTHS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez']
@@ -108,7 +108,7 @@ export default function ReportsPage() {
                       <div className="h-full rounded-full transition-all duration-700"
                         style={{ width: `${c.percentage}%`, backgroundColor: c.color || '#64748b' }} />
                     </div>
-                    <span className="text-xs text-slate-500 w-10 text-right">{c.percentage?.toFixed(1)}%</span>
+                    <span className="text-xs text-slate-500 w-10 text-right">{formatPercentage(c.percentage)}</span>
                     <span className="text-sm font-medium text-slate-200 w-28 text-right">{formatCurrency(c.total)}</span>
                   </div>
                 ))}

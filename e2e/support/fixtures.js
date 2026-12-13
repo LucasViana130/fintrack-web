@@ -20,13 +20,21 @@ export const test = base.extend({
     // sessionStorage garante injeção única: sem ela, cada navegação
     // recriaria a sessão e o teste de logout nunca sairia de verdade.
     await page.addInitScript(
-      ({ token, user }) => {
+      ({ token, refreshToken, user }) => {
         if (sessionStorage.getItem('e2e-sessao-injetada')) return
         sessionStorage.setItem('e2e-sessao-injetada', '1')
         localStorage.setItem('fintrack_token', token)
+        // O refresh vai junto para a sessão injetada se comportar
+        // como um login de verdade: se o acesso expirar no meio do
+        // teste, o frontend renova em vez de cair para o login.
+        if (refreshToken) localStorage.setItem('fintrack_refresh_token', refreshToken)
         localStorage.setItem('fintrack_user', JSON.stringify(user))
       },
-      { token: cenario.usuario.token, user: cenario.usuario.user },
+      {
+        token: cenario.usuario.token,
+        refreshToken: cenario.usuario.refreshToken,
+        user: cenario.usuario.user,
+      },
     )
 
     await use(cenario)

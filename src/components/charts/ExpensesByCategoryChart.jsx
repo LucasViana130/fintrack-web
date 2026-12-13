@@ -1,5 +1,5 @@
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts'
-import { formatCurrency } from '../../utils/format'
+import { formatCurrency, formatPercentage } from '../../utils/format'
 
 const COLORS = ['#0c8de4','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316','#06b6d4','#84cc16']
 
@@ -10,7 +10,7 @@ const CustomTooltip = ({ active, payload }) => {
     <div className="bg-surface-50 border border-white/10 rounded-xl p-3 shadow-xl text-sm">
       <p className="text-slate-200 font-medium mb-1">{d.categoryName}</p>
       <p className="text-slate-400">{formatCurrency(d.total)}</p>
-      <p className="text-slate-500">{d.percentage?.toFixed(1)}%</p>
+      <p className="text-slate-500">{formatPercentage(d.percentage)}</p>
     </div>
   )
 }

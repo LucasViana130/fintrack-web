@@ -70,12 +70,12 @@ Limitação conhecida: os tokens ficam no `localStorage`, então um XSS consegui
 
 ## Testes
 
-A suíte Playwright tem 29 testes em dois projetos:
+A suíte Playwright tem 40 testes em dois projetos:
 
 - **`api`** (`e2e/api/`): testes que falam direto com a API usando o `request` do Playwright, sem navegador.
 - **`chromium`** (`e2e/fluxos/`): fluxos na interface, em viewport desktop.
 
-Cada teste cria o próprio usuário com e-mail único pela API, então a suíte roda em paralelo e pode ser repetida sem limpar o banco. Nenhuma credencial real é usada.
+Quase todo teste cria o próprio usuário com e-mail único pela API, então a suíte roda em paralelo e pode ser repetida sem limpar o banco; os specs de funcionalidades compartilham usuários em série para não gastar cadastro e login à toa. Como a rodada inteira sai do mesmo IP e encosta no rate limit de autenticação, o workflow de E2E afrouxa esses limites só no CI — em produção valem os padrões da aplicação. Nenhuma credencial real é usada.
 
 Pré-requisitos: backend de pé em `http://localhost:8080` com um banco descartável, dependências instaladas e o navegador do Playwright instalado uma única vez. O Vite sobe sozinho durante os testes, pela configuração `webServer` do `playwright.config.js`.
 

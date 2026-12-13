@@ -161,6 +161,7 @@ test.describe('Fluxo: dashboard e relatórios', () => {
     await expect(page.getByTestId('reports-month-balance')).toContainText(/1\.500,00/)
     await expect(
       page.getByTestId('reports-category-row').filter({ hasText: categoriaDespesa.name }),
-    ).toContainText(/100[.,]0%/)
+    // Percentual em pt-BR, com vírgula decimal: "100,0%".
+    ).toContainText(/100,0%/)
   })
 })
