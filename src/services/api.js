@@ -5,30 +5,34 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 })
 
-// Chaves da sessão no localStorage. O token de acesso é curto
-// (15 minutos); quem mantém a pessoa logada é o refresh token, que
-// rotaciona a cada renovação — por isso ele é sempre substituído
-// pelo valor novo que a API devolve.
+// Chaves da sessão no localStorage: só o token de acesso, curto
+// (15 minutos), e os dados do usuário. Quem mantém a pessoa logada é
+// o refresh token, mas ele não mora mais aqui — viaja num cookie
+// httpOnly que o JavaScript não consegue ler (ver auth.service.js).
 export const TOKEN_KEY = 'fintrack_token'
-export const REFRESH_TOKEN_KEY = 'fintrack_refresh_token'
 export const USER_KEY = 'fintrack_user'
+
+// Chave antiga, de quando o refresh ficava no localStorage. Continua
+// sendo removida para não deixar token velho esquecido no navegador
+// de quem já usava o sistema antes do cookie.
+const LEGACY_REFRESH_TOKEN_KEY = 'fintrack_refresh_token'
 
 export function clearSession() {
   localStorage.removeItem(TOKEN_KEY)
-  localStorage.removeItem(REFRESH_TOKEN_KEY)
+  localStorage.removeItem(LEGACY_REFRESH_TOKEN_KEY)
   localStorage.removeItem(USER_KEY)
 }
 
 function saveSession(data) {
   if (data.token) localStorage.setItem(TOKEN_KEY, data.token)
-  if (data.refreshToken) localStorage.setItem(REFRESH_TOKEN_KEY, data.refreshToken)
   if (data.user) localStorage.setItem(USER_KEY, JSON.stringify(data.user))
 }
 
 api.interceptors.request.use((config) => {
   // Chamadas de refresh/logout não levam o token de acesso: ele pode
   // estar expirado (é justamente o caso do refresh) e a credencial
-  // dessas rotas é o próprio refresh token, no corpo.
+  // dessas rotas é o cookie de refresh, que o navegador anexa
+  // sozinho quando a chamada vai com withCredentials.
   if (!config.skipAuth) {
     const token = localStorage.getItem(TOKEN_KEY)
     if (token) config.headers.Authorization = `Bearer ${token}`
@@ -49,15 +53,16 @@ let refreshPromise = null
 function refreshSession() {
   if (!refreshPromise) {
     refreshPromise = (async () => {
-      const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY)
-      if (!refreshToken) {
-        throw new Error('Sem refresh token guardado.')
-      }
-      const { data } = await api.post(
-        '/auth/refresh',
-        { refreshToken },
-        { skipAuth: true },
-      )
+      // Sem corpo e sem ler token nenhum: a credencial é o cookie
+      // httpOnly. withCredentials é o que faz o navegador anexar o
+      // cookie numa chamada para outro domínio (Vercel -> Render) e
+      // aceitar o cookie novo da rotação. Se não houver cookie (ou
+      // ele tiver expirado/sido revogado), a API responde 401 e a
+      // sessão encerra no interceptor abaixo.
+      const { data } = await api.post('/auth/refresh', null, {
+        skipAuth: true,
+        withCredentials: true,
+      })
       saveSession(data)
       return data.token
     })().finally(() => {
@@ -110,9 +115,9 @@ api.interceptors.response.use(
       config.headers.Authorization = `Bearer ${newToken}`
       return api(config)
     } catch {
-      // Refresh recusado (expirado, revogado, reusado) ou inexistente
-      // — por exemplo, uma sessão antiga, de antes do refresh token
-      // existir. Encerra e volta para o login, como era antes.
+      // Refresh recusado (cookie expirado, revogado, reusado ou
+      // ausente — por exemplo, uma sessão antiga, de antes do cookie
+      // existir). Encerra e volta para o login, como era antes.
       endSession()
       return Promise.reject(err)
     }

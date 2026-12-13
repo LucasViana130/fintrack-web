@@ -70,14 +70,16 @@ test.describe.serial('Fluxo: funcionalidades', () => {
   // fixture usuarioAutenticado (inclusive a trava de injeção única).
   async function entrar(page) {
     await page.addInitScript(
-      ({ token, refreshToken, user }) => {
+      // Só o acesso é injetado: o refresh mora no cookie httpOnly,
+      // que não se injeta pelo JavaScript (ver support/fixtures.js).
+      // O acesso vale 15 minutos, bem além destes testes.
+      ({ token, user }) => {
         if (sessionStorage.getItem('e2e-sessao-injetada')) return
         sessionStorage.setItem('e2e-sessao-injetada', '1')
         localStorage.setItem('fintrack_token', token)
-        if (refreshToken) localStorage.setItem('fintrack_refresh_token', refreshToken)
         localStorage.setItem('fintrack_user', JSON.stringify(user))
       },
-      { token: usuario.token, refreshToken: usuario.refreshToken, user: usuario.user },
+      { token: usuario.token, user: usuario.user },
     )
   }
 

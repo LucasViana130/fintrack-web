@@ -68,6 +68,13 @@ jobs:
       AUTH_RATE_LIMIT_LOGIN_MAX: "200"
       AUTH_RATE_LIMIT_REGISTER_MAX: "200"
       AUTH_RATE_LIMIT_REFRESH_MAX: "200"
+      # O cookie de refresh em produção é SameSite=None + Secure
+      # (front e API em domínios diferentes, com TLS). Aqui a API roda
+      # em http://localhost, sem TLS: Secure faria o navegador e o
+      # contexto de requisição descartarem o cookie, então o CI usa
+      # o mesmo ajuste do perfil dev do backend.
+      REFRESH_COOKIE_SAME_SITE: "Lax"
+      REFRESH_COOKIE_SECURE: "false"
       E2E_API_URL: http://localhost:8080/api
       E2E_BASE_URL: http://localhost:5173
 

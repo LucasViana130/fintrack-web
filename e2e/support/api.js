@@ -46,10 +46,11 @@ export async function criarUsuario(request, { nome = 'Usuário de Teste', senha 
   if (!login.ok()) {
     throw new Error(`Falha ao logar usuário de teste: ${login.status()} ${await login.text()}`)
   }
-  const { token, refreshToken, user } = await login.json()
-  // O refreshToken volta junto porque os testes de sessão precisam
-  // dele sem gastar um login extra (login conta no rate limit).
-  return { nome, email, senha, token, refreshToken, user }
+  const { token, user } = await login.json()
+  // O refresh não vem no corpo: ele fica no cookie httpOnly que o
+  // contexto de requisição guarda sozinho. Quem testa sessão faz o
+  // próprio login num contexto dedicado (ver funcionalidades.spec).
+  return { nome, email, senha, token, user }
 }
 
 export async function criarConta(request, token, { nome = 'Conta de Teste', tipo = 'CHECKING' } = {}) {

@@ -6,6 +6,13 @@
 // fintrack_user). Assim cada teste começa direto na tela que quer
 // exercitar, sem repetir o login clicando — o login pela tela tem
 // testes próprios em e2e/fluxos/autenticacao.spec.js.
+//
+// O cookie httpOnly de refresh não é injetado — nem daria: ele nasceu
+// no contexto de API, não no navegador, e httpOnly não se escreve
+// pelo JavaScript da página. Não faz falta: o acesso injetado vale
+// 15 minutos, muito além da duração de um teste. Se um dia um fluxo
+// precisar exercitar a renovação pela tela, o caminho é logar pela
+// interface, que é quando o navegador recebe o cookie de verdade.
 
 import { test as base, expect } from '@playwright/test'
 import { criarCenarioBasico } from './api.js'
@@ -20,19 +27,14 @@ export const test = base.extend({
     // sessionStorage garante injeção única: sem ela, cada navegação
     // recriaria a sessão e o teste de logout nunca sairia de verdade.
     await page.addInitScript(
-      ({ token, refreshToken, user }) => {
+      ({ token, user }) => {
         if (sessionStorage.getItem('e2e-sessao-injetada')) return
         sessionStorage.setItem('e2e-sessao-injetada', '1')
         localStorage.setItem('fintrack_token', token)
-        // O refresh vai junto para a sessão injetada se comportar
-        // como um login de verdade: se o acesso expirar no meio do
-        // teste, o frontend renova em vez de cair para o login.
-        if (refreshToken) localStorage.setItem('fintrack_refresh_token', refreshToken)
         localStorage.setItem('fintrack_user', JSON.stringify(user))
       },
       {
         token: cenario.usuario.token,
-        refreshToken: cenario.usuario.refreshToken,
         user: cenario.usuario.user,
       },
     )

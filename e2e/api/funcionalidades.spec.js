@@ -323,50 +323,70 @@ test.describe.serial('API: funcionalidades', () => {
   })
 
   // Por último de propósito: a detecção de reuso revoga a família
-  // inteira da sessão do usuário compartilhado. O token de acesso
-  // continua válido até expirar, mas nenhum teste depois deste deve
-  // depender do refresh original.
-  test('refresh rotaciona, reuso derruba a família e logout revoga', async ({ request }) => {
-    // O login do beforeAll já devolveu o primeiro refresh.
-    expect(usuario.refreshToken).toBeTruthy()
+  // inteira da sessão. O token de acesso continua válido até
+  // expirar, mas nenhum teste depois deste deve depender do refresh.
+  //
+  // O refresh viaja em cookie httpOnly: o contexto de requisição do
+  // Playwright guarda os cookies entre chamadas, igual ao navegador.
+  // Contexto dedicado aqui porque o compartilhado já logou dois
+  // usuários (o cookie dele é o do último login) e porque o reuso
+  // precisa reapresentar o cookie antigo na mão, num contexto limpo.
+  test('refresh em cookie rotaciona, reuso derruba a família e logout revoga', async () => {
+    const sessao = await playwrightRequest.newContext()
+    try {
+      const login = await sessao.post(`${API_URL}/auth/login`, {
+        data: { email: usuario.email, password: usuario.senha },
+      })
+      expect(login.status()).toBe(200)
+      // O refresh não aparece no corpo: só no cookie, httpOnly e
+      // restrito às rotas de autenticação.
+      expect((await login.json()).refreshToken).toBeUndefined()
+      const cookieInicial = login.headers()['set-cookie']
+      expect(cookieInicial).toContain('fintrack_refresh=')
+      expect(cookieInicial).toContain('HttpOnly')
+      expect(cookieInicial).toContain('Path=/api/auth')
+      const valorInicial = /fintrack_refresh=([^;]+)/.exec(cookieInicial)[1]
 
-    const renovacao = await request.post(`${API_URL}/auth/refresh`, {
-      data: { refreshToken: usuario.refreshToken },
-    })
-    expect(renovacao.status()).toBe(200)
-    const parNovo = await renovacao.json()
-    expect(parNovo.token).toBeTruthy()
-    expect(parNovo.refreshToken).toBeTruthy()
-    expect(parNovo.refreshToken).not.toBe(usuario.refreshToken)
+      // Renovar não manda corpo: o contexto anexa o cookie sozinho e
+      // guarda o cookie rotacionado da resposta.
+      const renovacao = await sessao.post(`${API_URL}/auth/refresh`)
+      expect(renovacao.status()).toBe(200)
+      expect((await renovacao.json()).token).toBeTruthy()
+      const cookieNovo = renovacao.headers()['set-cookie']
+      expect(cookieNovo).toContain('fintrack_refresh=')
+      expect(/fintrack_refresh=([^;]+)/.exec(cookieNovo)[1]).not.toBe(valorInicial)
 
-    // Reapresentar o refresh antigo é sinal de roubo: 401 e a
-    // família inteira cai, inclusive o token recém-emitido.
-    const reuso = await request.post(`${API_URL}/auth/refresh`, {
-      data: { refreshToken: usuario.refreshToken },
-    })
-    expect(reuso.status()).toBe(401)
+      // Reapresentar o cookie antigo é sinal de roubo: 401 e a
+      // família inteira cai, inclusive o token recém-emitido — a
+      // renovação seguinte, já com o cookie novo, também é recusada.
+      const reusoContexto = await playwrightRequest.newContext()
+      try {
+        const reuso = await reusoContexto.post(`${API_URL}/auth/refresh`, {
+          headers: { Cookie: `fintrack_refresh=${valorInicial}` },
+        })
+        expect(reuso.status()).toBe(401)
+      } finally {
+        await reusoContexto.dispose()
+      }
+      const depoisDoReuso = await sessao.post(`${API_URL}/auth/refresh`)
+      expect(depoisDoReuso.status()).toBe(401)
 
-    const depoisDoReuso = await request.post(`${API_URL}/auth/refresh`, {
-      data: { refreshToken: parNovo.refreshToken },
-    })
-    expect(depoisDoReuso.status()).toBe(401)
+      // Logout revoga a sessão de verdade e apaga o cookie: login
+      // novo no mesmo contexto, logout sem corpo e a renovação
+      // seguinte é recusada.
+      const loginNovo = await sessao.post(`${API_URL}/auth/login`, {
+        data: { email: usuario.email, password: usuario.senha },
+      })
+      expect(loginNovo.status()).toBe(200)
 
-    // Logout revoga a sessão de verdade: login novo, logout com o
-    // refresh dele e a renovação seguinte é recusada.
-    const login = await request.post(`${API_URL}/auth/login`, {
-      data: { email: usuario.email, password: usuario.senha },
-    })
-    expect(login.status()).toBe(200)
-    const { refreshToken } = await login.json()
+      const logout = await sessao.post(`${API_URL}/auth/logout`)
+      expect(logout.status()).toBe(204)
+      expect(logout.headers()['set-cookie']).toContain('Max-Age=0')
 
-    const logout = await request.post(`${API_URL}/auth/logout`, {
-      data: { refreshToken },
-    })
-    expect(logout.status()).toBe(204)
-
-    const depoisDoLogout = await request.post(`${API_URL}/auth/refresh`, {
-      data: { refreshToken },
-    })
-    expect(depoisDoLogout.status()).toBe(401)
+      const depoisDoLogout = await sessao.post(`${API_URL}/auth/refresh`)
+      expect(depoisDoLogout.status()).toBe(401)
+    } finally {
+      await sessao.dispose()
+    }
   })
 })

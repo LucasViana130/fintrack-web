@@ -62,11 +62,11 @@ npm run preview  # serve o build localmente
 
 ## Sessão
 
-O token de acesso dura 15 minutos; quem mantém a pessoa logada é o refresh token, de 7 dias, que rotaciona a cada renovação. A renovação é invisível: quando uma requisição recebe 401 por expiração, o interceptor do Axios renova a sessão e repete a requisição original com o token novo. Se a renovação falhar, a sessão é limpa e a pessoa volta para o login. O logout avisa o servidor para revogar a sessão e limpa os dados locais.
+O token de acesso dura 15 minutos e fica no `localStorage`; quem mantém a pessoa logada é o refresh token, de 7 dias, que rotaciona a cada renovação e mora num cookie `httpOnly` — o JavaScript nunca lê o valor dele, então um XSS não tem o que roubar. As chamadas de login, refresh e logout vão com `withCredentials` para o navegador anexar e aceitar o cookie entre domínios diferentes (Vercel e Render). A renovação é invisível: quando uma requisição recebe 401 por expiração, o interceptor do Axios renova a sessão e repete a requisição original com o token novo. Se a renovação falhar, a sessão é limpa e a pessoa volta para o login. O logout avisa o servidor para revogar a sessão e limpa os dados locais.
 
 A peça delicada é a fila de renovação. Quando o acesso expira, é comum várias requisições falharem ao mesmo tempo, porque a tela carrega contas, categorias e transações juntas. Sem coordenação, cada uma dispararia o próprio refresh — e, como o refresh token rotaciona a cada uso, a segunda chamada reusaria um token já revogado, o que o servidor trata como roubo e derruba a sessão inteira. Por isso todas as requisições em voo esperam a mesma promessa de renovação e só então repetem com o acesso novo. Um 401 vindo do próprio login ou cadastro não dispara renovação nem redireciona: é credencial errada, e a pessoa precisa ler o erro na tela.
 
-Limitação conhecida: os tokens ficam no `localStorage`, então um XSS conseguiria lê-los. Mover o refresh token para cookie `httpOnly` é o próximo passo de endurecimento e exige mudanças nos dois lados.
+Limitações conhecidas: o token de acesso continua no `localStorage`, então um XSS conseguiria usá-lo — mas só pelos 15 minutos de validade, sem como renovar a sessão. E, como front e API são domínios separados nos planos gratuitos, o cookie de refresh é cross-site (`SameSite=None` + `Secure`): navegadores que bloqueiam cookies de terceiros, como o Safari com ITP, podem descartá-lo, e aí a sessão cai a cada expiração do acesso e pede login de novo.
 
 ## Testes
 

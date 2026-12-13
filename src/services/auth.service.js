@@ -1,17 +1,21 @@
-import api, { clearSession, REFRESH_TOKEN_KEY, TOKEN_KEY, USER_KEY } from './api'
+import api, { clearSession, TOKEN_KEY, USER_KEY } from './api'
 
 export const authService = {
   async login(email, password) {
-    const { data } = await api.post('/auth/login', { email, password })
+    // withCredentials para o navegador aceitar o cookie httpOnly de
+    // refresh que a API grava na resposta (front e API são domínios
+    // diferentes em produção). É esse cookie que renova a sessão
+    // quando o acesso de 15 minutos expira — ele nunca passa pelo
+    // JavaScript, então um XSS não consegue lê-lo.
+    const { data } = await api.post(
+      '/auth/login',
+      { email, password },
+      { withCredentials: true },
+    )
+    // Limpa resíduo de sessões antigas, de quando o refresh ficava
+    // no localStorage, antes de gravar a sessão nova.
+    clearSession()
     localStorage.setItem(TOKEN_KEY, data.token)
-    // O refresh token é o que renova a sessão quando o acesso de
-    // 15 minutos expira; sem guardar, a pessoa cairia no login a
-    // cada expiração. Ele rotaciona a cada uso (ver api.js).
-    if (data.refreshToken) {
-      localStorage.setItem(REFRESH_TOKEN_KEY, data.refreshToken)
-    } else {
-      localStorage.removeItem(REFRESH_TOKEN_KEY)
-    }
     localStorage.setItem(USER_KEY, JSON.stringify(data.user))
     return data
   },
@@ -24,19 +28,21 @@ export const authService = {
   },
 
   async logout() {
-    const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY)
     // Limpa localmente primeiro: sair da conta não pode depender de a
     // API responder. A chamada abaixo é o esforço para revogar a
-    // sessão no servidor também — sem ela, o refresh token guardado
-    // em outro lugar continuaria renovando acesso até expirar.
+    // sessão no servidor também — ela lê o cookie de refresh, revoga
+    // a família e apaga o cookie na resposta. Sem ela, o cookie
+    // continuaria renovando acesso até expirar.
     clearSession()
-    if (refreshToken) {
-      try {
-        await api.post('/auth/logout', { refreshToken }, { skipAuth: true, timeout: 3000 })
-      } catch {
-        // Best-effort de propósito: se a API estiver fora do ar (ou
-        // hibernando), a pessoa já saiu localmente do mesmo jeito.
-      }
+    try {
+      await api.post('/auth/logout', null, {
+        skipAuth: true,
+        withCredentials: true,
+        timeout: 3000,
+      })
+    } catch {
+      // Best-effort de propósito: se a API estiver fora do ar (ou
+      // hibernando), a pessoa já saiu localmente do mesmo jeito.
     }
   },
 
