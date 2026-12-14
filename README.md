@@ -18,7 +18,7 @@ Interface de um sistema de controle financeiro pessoal.
 
 ## Sobre
 
-Aplicação React que consome a [FinTrack API](https://github.com/LucasViana130/Fintrack): contas, categorias, transações, transferências, orçamentos, metas de economia, recorrentes, parcelamento, importação de extrato e relatórios com gráficos. Em produção roda na Vercel e chama a API no Render; os dois em planos gratuitos. Como a API hiberna após um período sem uso, o primeiro acesso depois de um tempo parado pode demorar cerca de um minuto para carregar os dados.
+Aplicação React que consome a [FinTrack API](https://github.com/LucasViana130/Fintrack): contas, categorias, transações, transferências, orçamentos, metas de economia, recorrentes, parcelamento, importação e exportação de CSV e relatórios com gráficos. Em produção roda na Vercel e chama a API no Render; os dois em planos gratuitos. Como a API hiberna após um período sem uso, o primeiro acesso depois de um tempo parado pode demorar cerca de um minuto para carregar os dados.
 
 ## Telas e funcionalidades
 
@@ -28,7 +28,7 @@ Aplicação React que consome a [FinTrack API](https://github.com/LucasViana130/
 | `/dashboard` | Resumo do mês, evolução do saldo e despesas por categoria |
 | `/accounts` | Contas e saldos |
 | `/categories` | Categorias de receita e despesa |
-| `/transactions` | Transações com filtros; criação avulsa ou parcelada, com prévia das parcelas e selo `i/N` |
+| `/transactions` | Transações com filtros; criação avulsa ou parcelada, com prévia das parcelas e selo `i/N`; botão de exportar CSV respeitando os filtros |
 | `/transfers` | Transferências entre contas |
 | `/budgets` | Orçamentos por categoria, com barra de progresso que muda de cor ao se aproximar e ao passar do limite |
 | `/goals` | Metas de economia com barra de progresso, restante, aporte mensal sugerido e botão de aportar/retirar |
@@ -71,7 +71,7 @@ Limitações conhecidas: o token de acesso continua no `localStorage`, então um
 
 ## Testes
 
-A suíte Playwright tem 42 testes em dois projetos:
+A suíte Playwright tem 43 testes em dois projetos:
 
 - **`api`** (`e2e/api/`): testes que falam direto com a API usando o `request` do Playwright, sem navegador.
 - **`chromium`** (`e2e/fluxos/`): fluxos na interface, em viewport desktop.

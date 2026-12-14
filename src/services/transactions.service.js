@@ -58,4 +58,28 @@ export const transactionsService = {
     const { data } = await api.post('/transactions/import', payload)
     return data
   },
+
+  // Exporta as transações em CSV para download, com os filtros da
+  // tela. A resposta vem como blob (arquivo, não JSON) e o nome do
+  // arquivo é o que o servidor mandou no Content-Disposition — ele
+  // carrega a data da exportação. Se o cabeçalho não vier legível
+  // (CORS), cai num nome padrão em vez de quebrar o download.
+  async exportCsv(params = {}) {
+    const response = await api.get('/transactions/export', {
+      params,
+      responseType: 'blob',
+    })
+    const disposition = response.headers['content-disposition'] || ''
+    const match = disposition.match(/filename="?([^";]+)"?/)
+    const filename = match ? match[1] : 'fintrack-transacoes.csv'
+
+    const url = URL.createObjectURL(response.data)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  },
 }

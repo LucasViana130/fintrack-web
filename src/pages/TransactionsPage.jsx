@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Plus, Search, Filter, Pencil, Trash2, ArrowLeftRight } from 'lucide-react'
+import { Plus, Search, Filter, Pencil, Trash2, ArrowLeftRight, Download } from 'lucide-react'
 import { transactionsService } from '../services/transactions.service'
 import { categoriesService } from '../services/categories.service'
 import { accountsService } from '../services/accounts.service'
@@ -89,6 +89,32 @@ export default function TransactionsPage() {
 
   function setFilter(k, v) { setFilters(f => ({ ...f, [k]: v })); setPage(0) }
 
+  // Exporta em CSV tudo que os filtros atuais pegam (não só a
+  // página visível). O erro do servidor vem como blob, porque a
+  // chamada espera arquivo: lê o JSON de dentro dele para mostrar
+  // a mensagem de verdade (ex.: exportação grande demais).
+  const [exporting, setExporting] = useState(false)
+  async function handleExport() {
+    setExporting(true)
+    try {
+      const params = {}
+      if (filters.type)       params.type = filters.type
+      if (filters.categoryId) params.categoryId = filters.categoryId
+      if (filters.accountId)  params.accountId = filters.accountId
+      if (filters.startDate)  params.startDate = filters.startDate
+      if (filters.endDate)    params.endDate = filters.endDate
+      await transactionsService.exportCsv(params)
+      toast.success('CSV exportado!')
+    } catch (error) {
+      let message = 'Erro ao exportar'
+      try {
+        const text = await error.response?.data?.text()
+        message = JSON.parse(text).message || message
+      } catch { /* mantém a mensagem genérica */ }
+      toast.error(message)
+    } finally { setExporting(false) }
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between animate-fade-in">
@@ -96,9 +122,15 @@ export default function TransactionsPage() {
           <h1 className="font-display text-2xl font-bold text-white">Transações</h1>
           <p className="text-slate-500 text-sm mt-0.5">Gerencie suas receitas e despesas</p>
         </div>
-        <button className="btn-primary flex items-center gap-2" data-testid="new-transaction-button" onClick={() => { setEditing(null); setShowModal(true) }}>
-          <Plus size={16} /> Nova transação
-        </button>
+        <div className="flex items-center gap-2">
+          <button className="btn-secondary flex items-center gap-2"
+            data-testid="export-csv-button" onClick={handleExport} disabled={exporting}>
+            <Download size={16} /> {exporting ? 'Exportando...' : 'Exportar CSV'}
+          </button>
+          <button className="btn-primary flex items-center gap-2" data-testid="new-transaction-button" onClick={() => { setEditing(null); setShowModal(true) }}>
+            <Plus size={16} /> Nova transação
+          </button>
+        </div>
       </div>
 
       <div className="card p-4 animate-fade-in">

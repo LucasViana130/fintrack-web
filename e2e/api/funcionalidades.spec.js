@@ -1,7 +1,7 @@
 // Testes de API: funcionalidades de domínio e sessão.
 //
 // Cobrem transferências, orçamentos, metas de economia,
-// recorrentes, parcelamento, importação CSV e refresh token — as
+// recorrentes, parcelamento, importação/exportação CSV e refresh token — as
 // regras que a interface só
 // desenha, mas quem garante é o servidor (saldo, duplicidade,
 // geração de ocorrências, rotação de token).
@@ -389,6 +389,62 @@ test.describe.serial('API: funcionalidades', () => {
       headers: auth(usuario.token),
     })
     expect((await lista.json()).some((g) => g.id === meta.id)).toBe(false)
+  })
+
+  test('exportação CSV baixa com filtros e o arquivo volta pela importação', async ({ request }) => {
+    const categoria = await criarCategoria(request, usuario.token, { tipo: 'EXPENSE' })
+    const descricao = `Exportável; com separador ${sufixo}`
+    await criarTransacao(request, usuario.token, {
+      contaId: contaOrigem.id,
+      categoriaId: categoria.id,
+      valor: 1234.56,
+      descricao,
+    })
+
+    const exportacao = await request.get(
+      `${API_URL}/transactions/export?categoryId=${categoria.id}`,
+      { headers: auth(usuario.token) },
+    )
+    expect(exportacao.status()).toBe(200)
+    expect(exportacao.headers()['content-type']).toContain('text/csv')
+    expect(exportacao.headers()['content-disposition'])
+      .toMatch(/attachment; filename="?fintrack-transacoes-\d{4}-\d{2}-\d{2}\.csv"?/)
+
+    const csv = await exportacao.text()
+    // BOM para o Excel, cabeçalho pt-BR, descrição escapada entre
+    // aspas e despesa negativa com milhar e decimal brasileiros.
+    expect(csv.startsWith('\uFEFFData;Descrição;Categoria;Conta;Tipo;Valor')).toBe(true)
+    expect(csv).toContain(`"${descricao}"`)
+    expect(csv).toContain('Despesa;-1.234,56')
+
+    // Ida e volta: o arquivo exportado entra na prévia da importação
+    // (noutra conta, para não cair como duplicada) como linha pronta.
+    const previa = await request.post(`${API_URL}/transactions/import/preview`, {
+      headers: auth(usuario.token),
+      multipart: {
+        accountId: String(contaDestino.id),
+        file: {
+          name: 'fintrack-transacoes.csv',
+          mimeType: 'text/csv',
+          buffer: Buffer.from(csv, 'utf-8'),
+        },
+      },
+    })
+    expect(previa.status()).toBe(200)
+    const corpo = await previa.json()
+    expect(corpo.summary).toEqual({ total: 1, ok: 1, duplicates: 0, errors: 0 })
+    expect(corpo.rows[0].description).toBe(descricao)
+    expect(Number(corpo.rows[0].amount)).toBe(1234.56)
+    expect(corpo.rows[0].type).toBe('EXPENSE')
+
+    // Filtro por conta de outro usuário não vaza nada: arquivo só
+    // com o cabeçalho.
+    const alheia = await request.get(
+      `${API_URL}/transactions/export?accountId=${contaAlheia.id}`,
+      { headers: auth(usuario.token) },
+    )
+    expect(alheia.status()).toBe(200)
+    expect((await alheia.text()).trim().split('\r\n')).toHaveLength(1)
   })
 
   // Por último de propósito: a detecção de reuso revoga a família
