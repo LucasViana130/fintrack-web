@@ -90,12 +90,15 @@ api.interceptors.response.use(
     // porque recarregar a página apagaria o toast com o erro antes de
     // a pessoa conseguir ler. Refresh/logout também nunca disparam
     // renovação — seria um loop chamando o refresh para consertar o
-    // refresh.
+    // refresh. Recuperação de senha idem: quem está nela não tem
+    // sessão para renovar.
     const ehAutenticacao =
       url.includes('/auth/login') ||
       url.includes('/auth/register') ||
       url.includes('/auth/refresh') ||
-      url.includes('/auth/logout')
+      url.includes('/auth/logout') ||
+      url.includes('/auth/forgot-password') ||
+      url.includes('/auth/reset-password')
 
     if (err.response?.status !== 401 || ehAutenticacao || !config) {
       return Promise.reject(err)

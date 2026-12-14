@@ -25,6 +25,7 @@ Aplicação React que consome a [FinTrack API](https://github.com/LucasViana130/
 | Rota | Tela |
 | --- | --- |
 | `/login`, `/register` | Acesso e cadastro |
+| `/forgot-password`, `/reset-password` | Recuperação de senha: pedido do link por e-mail (confirmação genérica, não revela se a conta existe) e definição da senha nova a partir do link |
 | `/dashboard` | Resumo do mês, evolução do saldo e despesas por categoria |
 | `/accounts` | Contas e saldos |
 | `/categories` | Categorias de receita e despesa |
@@ -67,11 +68,13 @@ O token de acesso dura 15 minutos e fica no `localStorage`; quem mantém a pesso
 
 A peça delicada é a fila de renovação. Quando o acesso expira, é comum várias requisições falharem ao mesmo tempo, porque a tela carrega contas, categorias e transações juntas. Sem coordenação, cada uma dispararia o próprio refresh — e, como o refresh token rotaciona a cada uso, a segunda chamada reusaria um token já revogado, o que o servidor trata como roubo e derruba a sessão inteira. Por isso todas as requisições em voo esperam a mesma promessa de renovação e só então repetem com o acesso novo. Um 401 vindo do próprio login ou cadastro não dispara renovação nem redireciona: é credencial errada, e a pessoa precisa ler o erro na tela.
 
+Quem esquece a senha usa o link "Esqueci minha senha" do login: a API envia um link de uso único (válido por 1 hora) pelo Brevo e responde sempre a mesma confirmação genérica, exista a conta ou não. Redefinir a senha revoga todas as sessões abertas.
+
 Limitações conhecidas: o token de acesso continua no `localStorage`, então um XSS conseguiria usá-lo — mas só pelos 15 minutos de validade, sem como renovar a sessão. E, como front e API são domínios separados nos planos gratuitos, o cookie de refresh é cross-site (`SameSite=None` + `Secure`): navegadores que bloqueiam cookies de terceiros, como o Safari com ITP, podem descartá-lo, e aí a sessão cai a cada expiração do acesso e pede login de novo.
 
 ## Testes
 
-A suíte Playwright tem 43 testes em dois projetos:
+A suíte Playwright tem 44 testes em dois projetos:
 
 - **`api`** (`e2e/api/`): testes que falam direto com a API usando o `request` do Playwright, sem navegador.
 - **`chromium`** (`e2e/fluxos/`): fluxos na interface, em viewport desktop.

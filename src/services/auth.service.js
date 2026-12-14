@@ -27,6 +27,31 @@ export const authService = {
     return data
   },
 
+  async forgotPassword(email) {
+    // A resposta é sempre a mesma mensagem genérica, exista a conta
+    // ou não — a tela não tem como (nem deve) saber se o e-mail saiu.
+    // skipAuth porque quem esqueceu a senha não tem sessão; um token
+    // velho no cabeçalho só atrapalharia.
+    const { data } = await api.post(
+      '/auth/forgot-password',
+      { email },
+      { skipAuth: true },
+    )
+    return data
+  },
+
+  async resetPassword(token, newPassword) {
+    // A credencial aqui é o token do link recebido por e-mail. Se ele
+    // for inválido, expirado ou já usado, a API responde o mesmo 400
+    // genérico nos três casos.
+    const { data } = await api.post(
+      '/auth/reset-password',
+      { token, newPassword },
+      { skipAuth: true },
+    )
+    return data
+  },
+
   async logout() {
     // Limpa localmente primeiro: sair da conta não pode depender de a
     // API responder. A chamada abaixo é o esforço para revogar a

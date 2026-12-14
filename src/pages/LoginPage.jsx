@@ -62,6 +62,11 @@ export default function LoginPage() {
                 </button>
               </div>
             </div>
+            <div className="text-right">
+              <Link to="/forgot-password" className="text-sm text-brand-400 hover:text-brand-300 font-medium transition-colors">
+                Esqueci minha senha
+              </Link>
+            </div>
             <button type="submit" data-testid="login-submit" className="btn-primary w-full flex items-center justify-center gap-2 py-3 mt-2" disabled={loading}>
               {loading ? <Spinner size="sm" /> : null}
               {loading ? 'Entrando...' : 'Entrar'}

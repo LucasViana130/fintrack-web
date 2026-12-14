@@ -38,13 +38,17 @@ function mesDeslocado(meses) {
   return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}`
 }
 
-// Hoje no formato do extrato brasileiro (dd/MM/yyyy), em horário
-// local para não virar o dia perto da meia-noite.
+// Hoje no formato do extrato brasileiro (dd/MM/yyyy), no fuso da
+// aplicação: o runner do CI roda em UTC e, entre 21h e meia-noite
+// de Brasília, o "hoje" dele já é amanhã para a API, que recusaria
+// a linha como data futura.
 function hojeBr() {
-  const data = new Date()
-  const dd = String(data.getDate()).padStart(2, '0')
-  const mm = String(data.getMonth() + 1).padStart(2, '0')
-  return `${dd}/${mm}/${data.getFullYear()}`
+  return new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(new Date())
 }
 
 // Data daqui a N meses no formato yyyy-MM-dd (dia 15 para não
@@ -445,6 +449,34 @@ test.describe.serial('API: funcionalidades', () => {
     )
     expect(alheia.status()).toBe(200)
     expect((await alheia.text()).trim().split('\r\n')).toHaveLength(1)
+  })
+
+  // Recuperação de senha sem depender de e-mail de verdade: o pedido
+  // responde a mesma mensagem genérica para e-mail cadastrado e não
+  // cadastrado (não revela quem tem conta), e um token inventado é
+  // recusado com o 400 genérico. O fluxo completo com o link do
+  // e-mail é coberto pelos testes unitários do backend, com o
+  // remetente mockado.
+  test('recuperação de senha responde genérico e recusa token inválido', async ({ request }) => {
+    const cadastrado = await request.post(`${API_URL}/auth/forgot-password`, {
+      data: { email: usuario.email },
+    })
+    expect(cadastrado.status()).toBe(200)
+    const mensagem = (await cadastrado.json()).message
+    expect(mensagem).toContain('Se o e-mail estiver cadastrado')
+
+    const desconhecido = await request.post(`${API_URL}/auth/forgot-password`, {
+      data: { email: 'ninguem-nunca-cadastrado@teste.example.com' },
+    })
+    expect(desconhecido.status()).toBe(200)
+    // Mesma mensagem nos dois casos: nada vaza sobre o cadastro.
+    expect((await desconhecido.json()).message).toBe(mensagem)
+
+    const invalido = await request.post(`${API_URL}/auth/reset-password`, {
+      data: { token: 'token-inventado-que-nao-existe', newPassword: 'nova-senha-123' },
+    })
+    expect(invalido.status()).toBe(400)
+    expect((await invalido.json()).message).toContain('Link inválido ou expirado')
   })
 
   // Por último de propósito: a detecção de reuso revoga a família
