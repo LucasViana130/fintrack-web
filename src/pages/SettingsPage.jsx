@@ -37,7 +37,10 @@ export default function SettingsPage() {
 
   // Um handler para os três toggles: cada um salva só o seu campo
   // (a API mantém o resto) e a tela reflete a resposta dela.
-  async function handleToggleAlert(field, setLocal, label) {
+  // Sem async aqui fora: esta função devolve o handler do onChange,
+  // e uma função async devolveria uma Promise no lugar dele — o
+  // clique nunca chegaria ao handler de verdade.
+  function handleToggleAlert(field, setLocal, label) {
     return async (e) => {
       const enabled = e.target.checked
       // Atualiza a tela na hora e desfaz se a API recusar: toggle que
