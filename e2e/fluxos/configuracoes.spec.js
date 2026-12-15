@@ -71,6 +71,22 @@ test.describe('Fluxo: configurações', () => {
     await expect(page.getByText('Alertas de recorrentes desativados')).toBeVisible()
   })
 
+  test('ativar resumo mensal persiste ao recarregar', async ({ page, usuarioAutenticado }) => {
+    await page.goto('/settings')
+
+    const toggle = page.getByTestId('alert-monthly-summary-toggle')
+    await expect(toggle).not.toBeChecked()
+
+    await toggle.check()
+    await expect(page.getByText('Alertas de resumo mensal ativados!')).toBeVisible()
+
+    await page.reload()
+    await expect(page.getByTestId('alert-monthly-summary-toggle')).toBeChecked()
+
+    await page.getByTestId('alert-monthly-summary-toggle').uncheck()
+    await expect(page.getByText('Alertas de resumo mensal desativados')).toBeVisible()
+  })
+
   test('atualizar o nome do perfil', async ({ page, usuarioAutenticado }) => {
     await page.goto('/settings')
 

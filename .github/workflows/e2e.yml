@@ -2,7 +2,7 @@
 #
 # Workflow separado do ci.yml de propósito: este aqui é pesado — sobe
 # banco, compila e roda a API do outro repositório, instala navegador
-# e executa os 47 testes do Playwright. Separado, o build rápido do
+# e executa os 48 testes do Playwright. Separado, o build rápido do
 # frontend continua dando retorno em segundos, e uma falha aqui aponta
 # direto para comportamento (fluxo ou regra), não para compilação.
 #

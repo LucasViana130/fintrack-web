@@ -20,6 +20,7 @@ export default function SettingsPage() {
   // prometer um e-mail que a pessoa não pediu.
   const [budgetAlerts, setBudgetAlerts] = useState(false)
   const [recurringAlerts, setRecurringAlerts] = useState(false)
+  const [monthlySummary, setMonthlySummary] = useState(false)
   const [alertsLoading, setAlertsLoading] = useState(true)
   const [alertsSaving, setAlertsSaving] = useState(false)
 
@@ -28,12 +29,13 @@ export default function SettingsPage() {
       .then(prefs => {
         setBudgetAlerts(!!prefs.budgetAlertsEnabled)
         setRecurringAlerts(!!prefs.recurringAlertsEnabled)
+        setMonthlySummary(!!prefs.monthlySummaryEnabled)
       })
       .catch(() => toast.error('Erro ao carregar as preferências de alertas'))
       .finally(() => setAlertsLoading(false))
   }, [])
 
-  // Um handler para os dois toggles: cada um salva só o seu campo
+  // Um handler para os três toggles: cada um salva só o seu campo
   // (a API mantém o resto) e a tela reflete a resposta dela.
   async function handleToggleAlert(field, setLocal, label) {
     return async (e) => {
@@ -46,6 +48,7 @@ export default function SettingsPage() {
         const prefs = await alertsService.updatePreferences({ [field]: enabled })
         setBudgetAlerts(!!prefs.budgetAlertsEnabled)
         setRecurringAlerts(!!prefs.recurringAlertsEnabled)
+        setMonthlySummary(!!prefs.monthlySummaryEnabled)
         toast.success(enabled ? `Alertas de ${label} ativados!` : `Alertas de ${label} desativados`)
       } catch (err) {
         setLocal(!enabled)
@@ -153,6 +156,21 @@ export default function SettingsPage() {
               Avisar por e-mail quando um lançamento recorrente estiver
               para vencer, com até 2 dias de antecedência. Se vários
               vencerem juntos, chega um e-mail só listando todos.
+            </span>
+          </span>
+        </label>
+
+        <label className="flex items-start gap-3 cursor-pointer mt-5" htmlFor="alert-monthly-summary-toggle">
+          <input type="checkbox" id="alert-monthly-summary-toggle" data-testid="alert-monthly-summary-toggle"
+            className="mt-1 h-4 w-4 accent-emerald-500"
+            checked={monthlySummary} disabled={alertsLoading || alertsSaving}
+            onChange={handleToggleAlert('monthlySummaryEnabled', setMonthlySummary, 'resumo mensal')} />
+          <span>
+            <span className="text-sm text-white">Resumo mensal</span>
+            <span className="block text-xs text-slate-500 mt-0.5">
+              Receber por e-mail, no começo de cada mês, o fechamento do
+              mês anterior: receitas, despesas, saldo e as categorias
+              que mais pesaram. Mês sem movimento não gera e-mail.
             </span>
           </span>
         </label>

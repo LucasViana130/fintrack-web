@@ -493,16 +493,19 @@ test.describe.serial('API: funcionalidades', () => {
       headers: auth(usuario.token),
     })
     expect(inicial.status()).toBe(200)
-    expect((await inicial.json()).budgetAlertsEnabled).toBe(false)
+    const preferenciasIniciais = await inicial.json()
+    expect(preferenciasIniciais.budgetAlertsEnabled).toBe(false)
+    expect(preferenciasIniciais.monthlySummaryEnabled).toBe(false)
 
     const ligando = await request.put(`${API_URL}/alert-preferences`, {
       headers: auth(usuario.token),
-      data: { budgetAlertsEnabled: true, recurringAlertsEnabled: true },
+      data: { budgetAlertsEnabled: true, recurringAlertsEnabled: true, monthlySummaryEnabled: true },
     })
     expect(ligando.status()).toBe(200)
     const preferenciasLigadas = await ligando.json()
     expect(preferenciasLigadas.budgetAlertsEnabled).toBe(true)
     expect(preferenciasLigadas.recurringAlertsEnabled).toBe(true)
+    expect(preferenciasLigadas.monthlySummaryEnabled).toBe(true)
 
     // Ligar para um usuário não liga para o outro.
     const doOutro = await request.get(`${API_URL}/alert-preferences`, {
@@ -511,15 +514,17 @@ test.describe.serial('API: funcionalidades', () => {
     const preferenciasDoOutro = await doOutro.json()
     expect(preferenciasDoOutro.budgetAlertsEnabled).toBe(false)
     expect(preferenciasDoOutro.recurringAlertsEnabled).toBe(false)
+    expect(preferenciasDoOutro.monthlySummaryEnabled).toBe(false)
 
     // Desliga de volta para não afetar os demais testes da suíte.
     const desligando = await request.put(`${API_URL}/alert-preferences`, {
       headers: auth(usuario.token),
-      data: { budgetAlertsEnabled: false, recurringAlertsEnabled: false },
+      data: { budgetAlertsEnabled: false, recurringAlertsEnabled: false, monthlySummaryEnabled: false },
     })
     const preferenciasDesligadas = await desligando.json()
     expect(preferenciasDesligadas.budgetAlertsEnabled).toBe(false)
     expect(preferenciasDesligadas.recurringAlertsEnabled).toBe(false)
+    expect(preferenciasDesligadas.monthlySummaryEnabled).toBe(false)
 
     // Sem autenticação, nada de preferência.
     const anonimo = await request.get(`${API_URL}/alert-preferences`)
