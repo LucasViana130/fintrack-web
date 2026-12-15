@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { User, Lock, Save } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { User, Lock, Save, Bell } from 'lucide-react'
 import { authService } from '../services/auth.service'
+import { alertsService } from '../services/alerts.service'
 import { useAuth } from '../context/AuthContext'
 import Spinner from '../components/ui/Spinner'
 import toast from 'react-hot-toast'
@@ -14,6 +15,35 @@ export default function SettingsPage() {
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [loading, setLoading] = useState(false)
+  // Alertas por e-mail: começa desligado até a API responder, porque
+  // o padrão da conta é opt-in — mostrar ligado antes da hora seria
+  // prometer um e-mail que a pessoa não pediu.
+  const [budgetAlerts, setBudgetAlerts] = useState(false)
+  const [alertsLoading, setAlertsLoading] = useState(true)
+  const [alertsSaving, setAlertsSaving] = useState(false)
+
+  useEffect(() => {
+    alertsService.getPreferences()
+      .then(prefs => setBudgetAlerts(!!prefs.budgetAlertsEnabled))
+      .catch(() => toast.error('Erro ao carregar as preferências de alertas'))
+      .finally(() => setAlertsLoading(false))
+  }, [])
+
+  async function handleToggleBudgetAlerts(e) {
+    const enabled = e.target.checked
+    // Atualiza a tela na hora e desfaz se a API recusar: toggle que
+    // volta sozinho sem explicação é pior que esperar a resposta.
+    setBudgetAlerts(enabled)
+    setAlertsSaving(true)
+    try {
+      const prefs = await alertsService.updatePreferences({ budgetAlertsEnabled: enabled })
+      setBudgetAlerts(!!prefs.budgetAlertsEnabled)
+      toast.success(enabled ? 'Alertas de orçamento ativados!' : 'Alertas de orçamento desativados')
+    } catch (err) {
+      setBudgetAlerts(!enabled)
+      toast.error(err.response?.data?.message || 'Erro ao salvar a preferência de alertas')
+    } finally { setAlertsSaving(false) }
+  }
 
   async function handleSaveName(e) {
     e.preventDefault()
@@ -78,8 +108,34 @@ export default function SettingsPage() {
         </form>
       </div>
 
-      {/* Password */}
+      {/* Alertas por e-mail */}
       <div className="card p-5 animate-slide-up stagger-2">
+        <div className="flex items-center gap-3 mb-5">
+          <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center">
+            <Bell size={15} className="text-amber-400" />
+          </div>
+          <h2 className="font-display font-semibold text-white">Alertas por e-mail</h2>
+        </div>
+
+        <label className="flex items-start gap-3 cursor-pointer" htmlFor="alert-budget-toggle">
+          <input type="checkbox" id="alert-budget-toggle" data-testid="alert-budget-toggle"
+            className="mt-1 h-4 w-4 accent-emerald-500"
+            checked={budgetAlerts} disabled={alertsLoading || alertsSaving}
+            onChange={handleToggleBudgetAlerts} />
+          <span>
+            <span className="text-sm text-white">Orçamentos</span>
+            <span className="block text-xs text-slate-500 mt-0.5">
+              Avisar por e-mail quando o gasto de uma categoria chegar a 80%
+              do orçamento do mês e quando atingir o limite. Um aviso por
+              categoria e faixa em cada mês, sem repetição.
+            </span>
+          </span>
+          {(alertsLoading || alertsSaving) && <Spinner size="sm" />}
+        </label>
+      </div>
+
+      {/* Password */}
+      <div className="card p-5 animate-slide-up stagger-3">
         <div className="flex items-center gap-3 mb-5">
           <div className="w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center">
             <Lock size={15} className="text-purple-400" />

@@ -488,6 +488,38 @@ test.describe.serial('API: funcionalidades', () => {
   // Contexto dedicado aqui porque o compartilhado já logou dois
   // usuários (o cookie dele é o do último login) e porque o reuso
   // precisa reapresentar o cookie antigo na mão, num contexto limpo.
+  test('alertas por e-mail nascem desligados, ligam e são isolados por usuário', async ({ request }) => {
+    const inicial = await request.get(`${API_URL}/alert-preferences`, {
+      headers: auth(usuario.token),
+    })
+    expect(inicial.status()).toBe(200)
+    expect((await inicial.json()).budgetAlertsEnabled).toBe(false)
+
+    const ligando = await request.put(`${API_URL}/alert-preferences`, {
+      headers: auth(usuario.token),
+      data: { budgetAlertsEnabled: true },
+    })
+    expect(ligando.status()).toBe(200)
+    expect((await ligando.json()).budgetAlertsEnabled).toBe(true)
+
+    // Ligar para um usuário não liga para o outro.
+    const doOutro = await request.get(`${API_URL}/alert-preferences`, {
+      headers: auth(outroUsuario.token),
+    })
+    expect((await doOutro.json()).budgetAlertsEnabled).toBe(false)
+
+    // Desliga de volta para não afetar os demais testes da suíte.
+    const desligando = await request.put(`${API_URL}/alert-preferences`, {
+      headers: auth(usuario.token),
+      data: { budgetAlertsEnabled: false },
+    })
+    expect((await desligando.json()).budgetAlertsEnabled).toBe(false)
+
+    // Sem autenticação, nada de preferência.
+    const anonimo = await request.get(`${API_URL}/alert-preferences`)
+    expect(anonimo.status()).toBe(401)
+  })
+
   test('refresh em cookie rotaciona, reuso derruba a família e logout revoga', async () => {
     const sessao = await playwrightRequest.newContext()
     try {

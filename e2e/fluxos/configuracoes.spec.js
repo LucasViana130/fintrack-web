@@ -37,6 +37,24 @@ test.describe('Fluxo: configurações', () => {
     await expect(page).toHaveURL(/\/dashboard$/)
   })
 
+  test('ativar alertas de orçamento persiste ao recarregar', async ({ page, usuarioAutenticado }) => {
+    await page.goto('/settings')
+
+    // Padrão opt-in: começa desligado.
+    const toggle = page.getByTestId('alert-budget-toggle')
+    await expect(toggle).not.toBeChecked()
+
+    await toggle.check()
+    await expect(page.getByText('Alertas de orçamento ativados!')).toBeVisible()
+
+    // Recarregar busca a preferência salva na API, não estado local.
+    await page.reload()
+    await expect(page.getByTestId('alert-budget-toggle')).toBeChecked()
+
+    await page.getByTestId('alert-budget-toggle').uncheck()
+    await expect(page.getByText('Alertas de orçamento desativados')).toBeVisible()
+  })
+
   test('atualizar o nome do perfil', async ({ page, usuarioAutenticado }) => {
     await page.goto('/settings')
 

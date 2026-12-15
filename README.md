@@ -36,7 +36,7 @@ Aplicação React que consome a [FinTrack API](https://github.com/LucasViana130/
 | `/recurring` | Regras de transações recorrentes (pausar, reativar, editar, excluir) |
 | `/import` | Importação de extrato CSV com tabela de revisão: cada linha vem marcada como pronta, duplicada ou com erro, e a categoria pode ser ajustada antes de confirmar |
 | `/reports` | Relatórios do período com gráficos |
-| `/settings` | Perfil, troca de nome e de senha (exige a senha atual) |
+| `/settings` | Perfil, troca de nome e de senha (exige a senha atual) e alertas de orçamento por e-mail (ligar/desligar) |
 
 Detalhes de uso: valores e datas formatados em pt-BR, formulários com rótulos associados aos campos e modais com `role="dialog"`, retorno visual com toasts para sucesso e erro, e layouts próprios para telas pequenas na lista de transações.
 
