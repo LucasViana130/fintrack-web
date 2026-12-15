@@ -55,6 +55,22 @@ test.describe('Fluxo: configurações', () => {
     await expect(page.getByText('Alertas de orçamento desativados')).toBeVisible()
   })
 
+  test('ativar alertas de recorrentes persiste ao recarregar', async ({ page, usuarioAutenticado }) => {
+    await page.goto('/settings')
+
+    const toggle = page.getByTestId('alert-recurring-toggle')
+    await expect(toggle).not.toBeChecked()
+
+    await toggle.check()
+    await expect(page.getByText('Alertas de recorrentes ativados!')).toBeVisible()
+
+    await page.reload()
+    await expect(page.getByTestId('alert-recurring-toggle')).toBeChecked()
+
+    await page.getByTestId('alert-recurring-toggle').uncheck()
+    await expect(page.getByText('Alertas de recorrentes desativados')).toBeVisible()
+  })
+
   test('atualizar o nome do perfil', async ({ page, usuarioAutenticado }) => {
     await page.goto('/settings')
 

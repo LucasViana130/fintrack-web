@@ -36,7 +36,7 @@ Aplicação React que consome a [FinTrack API](https://github.com/LucasViana130/
 | `/recurring` | Regras de transações recorrentes (pausar, reativar, editar, excluir) |
 | `/import` | Importação de extrato CSV com tabela de revisão: cada linha vem marcada como pronta, duplicada ou com erro, e a categoria pode ser ajustada antes de confirmar |
 | `/reports` | Relatórios do período com gráficos |
-| `/settings` | Perfil, troca de nome e de senha (exige a senha atual) e alertas de orçamento por e-mail (ligar/desligar) |
+| `/settings` | Perfil, troca de nome e de senha (exige a senha atual) e alertas por e-mail de orçamento e de recorrentes vencendo (ligar/desligar) |
 
 Detalhes de uso: valores e datas formatados em pt-BR, formulários com rótulos associados aos campos e modais com `role="dialog"`, retorno visual com toasts para sucesso e erro, e layouts próprios para telas pequenas na lista de transações.
 
@@ -74,7 +74,7 @@ Limitações conhecidas: o token de acesso continua no `localStorage`, então um
 
 ## Testes
 
-A suíte Playwright tem 44 testes em dois projetos:
+A suíte Playwright tem 47 testes em dois projetos:
 
 - **`api`** (`e2e/api/`): testes que falam direto com a API usando o `request` do Playwright, sem navegador.
 - **`chromium`** (`e2e/fluxos/`): fluxos na interface, em viewport desktop.

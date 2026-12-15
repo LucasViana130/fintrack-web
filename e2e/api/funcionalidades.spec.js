@@ -497,23 +497,29 @@ test.describe.serial('API: funcionalidades', () => {
 
     const ligando = await request.put(`${API_URL}/alert-preferences`, {
       headers: auth(usuario.token),
-      data: { budgetAlertsEnabled: true },
+      data: { budgetAlertsEnabled: true, recurringAlertsEnabled: true },
     })
     expect(ligando.status()).toBe(200)
-    expect((await ligando.json()).budgetAlertsEnabled).toBe(true)
+    const preferenciasLigadas = await ligando.json()
+    expect(preferenciasLigadas.budgetAlertsEnabled).toBe(true)
+    expect(preferenciasLigadas.recurringAlertsEnabled).toBe(true)
 
     // Ligar para um usuário não liga para o outro.
     const doOutro = await request.get(`${API_URL}/alert-preferences`, {
       headers: auth(outroUsuario.token),
     })
-    expect((await doOutro.json()).budgetAlertsEnabled).toBe(false)
+    const preferenciasDoOutro = await doOutro.json()
+    expect(preferenciasDoOutro.budgetAlertsEnabled).toBe(false)
+    expect(preferenciasDoOutro.recurringAlertsEnabled).toBe(false)
 
     // Desliga de volta para não afetar os demais testes da suíte.
     const desligando = await request.put(`${API_URL}/alert-preferences`, {
       headers: auth(usuario.token),
-      data: { budgetAlertsEnabled: false },
+      data: { budgetAlertsEnabled: false, recurringAlertsEnabled: false },
     })
-    expect((await desligando.json()).budgetAlertsEnabled).toBe(false)
+    const preferenciasDesligadas = await desligando.json()
+    expect(preferenciasDesligadas.budgetAlertsEnabled).toBe(false)
+    expect(preferenciasDesligadas.recurringAlertsEnabled).toBe(false)
 
     // Sem autenticação, nada de preferência.
     const anonimo = await request.get(`${API_URL}/alert-preferences`)

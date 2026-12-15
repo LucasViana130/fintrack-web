@@ -19,30 +19,39 @@ export default function SettingsPage() {
   // o padrão da conta é opt-in — mostrar ligado antes da hora seria
   // prometer um e-mail que a pessoa não pediu.
   const [budgetAlerts, setBudgetAlerts] = useState(false)
+  const [recurringAlerts, setRecurringAlerts] = useState(false)
   const [alertsLoading, setAlertsLoading] = useState(true)
   const [alertsSaving, setAlertsSaving] = useState(false)
 
   useEffect(() => {
     alertsService.getPreferences()
-      .then(prefs => setBudgetAlerts(!!prefs.budgetAlertsEnabled))
+      .then(prefs => {
+        setBudgetAlerts(!!prefs.budgetAlertsEnabled)
+        setRecurringAlerts(!!prefs.recurringAlertsEnabled)
+      })
       .catch(() => toast.error('Erro ao carregar as preferências de alertas'))
       .finally(() => setAlertsLoading(false))
   }, [])
 
-  async function handleToggleBudgetAlerts(e) {
-    const enabled = e.target.checked
-    // Atualiza a tela na hora e desfaz se a API recusar: toggle que
-    // volta sozinho sem explicação é pior que esperar a resposta.
-    setBudgetAlerts(enabled)
-    setAlertsSaving(true)
-    try {
-      const prefs = await alertsService.updatePreferences({ budgetAlertsEnabled: enabled })
-      setBudgetAlerts(!!prefs.budgetAlertsEnabled)
-      toast.success(enabled ? 'Alertas de orçamento ativados!' : 'Alertas de orçamento desativados')
-    } catch (err) {
-      setBudgetAlerts(!enabled)
-      toast.error(err.response?.data?.message || 'Erro ao salvar a preferência de alertas')
-    } finally { setAlertsSaving(false) }
+  // Um handler para os dois toggles: cada um salva só o seu campo
+  // (a API mantém o resto) e a tela reflete a resposta dela.
+  async function handleToggleAlert(field, setLocal, label) {
+    return async (e) => {
+      const enabled = e.target.checked
+      // Atualiza a tela na hora e desfaz se a API recusar: toggle que
+      // volta sozinho sem explicação é pior que esperar a resposta.
+      setLocal(enabled)
+      setAlertsSaving(true)
+      try {
+        const prefs = await alertsService.updatePreferences({ [field]: enabled })
+        setBudgetAlerts(!!prefs.budgetAlertsEnabled)
+        setRecurringAlerts(!!prefs.recurringAlertsEnabled)
+        toast.success(enabled ? `Alertas de ${label} ativados!` : `Alertas de ${label} desativados`)
+      } catch (err) {
+        setLocal(!enabled)
+        toast.error(err.response?.data?.message || 'Erro ao salvar a preferência de alertas')
+      } finally { setAlertsSaving(false) }
+    }
   }
 
   async function handleSaveName(e) {
@@ -121,7 +130,7 @@ export default function SettingsPage() {
           <input type="checkbox" id="alert-budget-toggle" data-testid="alert-budget-toggle"
             className="mt-1 h-4 w-4 accent-emerald-500"
             checked={budgetAlerts} disabled={alertsLoading || alertsSaving}
-            onChange={handleToggleBudgetAlerts} />
+            onChange={handleToggleAlert('budgetAlertsEnabled', setBudgetAlerts, 'orçamento')} />
           <span>
             <span className="text-sm text-white">Orçamentos</span>
             <span className="block text-xs text-slate-500 mt-0.5">
@@ -131,6 +140,21 @@ export default function SettingsPage() {
             </span>
           </span>
           {(alertsLoading || alertsSaving) && <Spinner size="sm" />}
+        </label>
+
+        <label className="flex items-start gap-3 cursor-pointer mt-5" htmlFor="alert-recurring-toggle">
+          <input type="checkbox" id="alert-recurring-toggle" data-testid="alert-recurring-toggle"
+            className="mt-1 h-4 w-4 accent-emerald-500"
+            checked={recurringAlerts} disabled={alertsLoading || alertsSaving}
+            onChange={handleToggleAlert('recurringAlertsEnabled', setRecurringAlerts, 'recorrentes')} />
+          <span>
+            <span className="text-sm text-white">Recorrentes vencendo</span>
+            <span className="block text-xs text-slate-500 mt-0.5">
+              Avisar por e-mail quando um lançamento recorrente estiver
+              para vencer, com até 2 dias de antecedência. Se vários
+              vencerem juntos, chega um e-mail só listando todos.
+            </span>
+          </span>
         </label>
       </div>
 
