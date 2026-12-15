@@ -43,6 +43,9 @@ test.describe('Fluxo: configurações', () => {
     // Padrão opt-in: começa desligado.
     const toggle = page.getByTestId('alert-budget-toggle')
     await expect(toggle).not.toBeChecked()
+    // Espera a preferência carregar da API: enquanto carrega, o
+    // toggle fica desabilitado e o clique não muda o estado.
+    await expect(toggle).toBeEnabled()
 
     await toggle.check()
     await expect(page.getByText('Alertas de orçamento ativados!')).toBeVisible()
@@ -60,6 +63,9 @@ test.describe('Fluxo: configurações', () => {
 
     const toggle = page.getByTestId('alert-recurring-toggle')
     await expect(toggle).not.toBeChecked()
+    // Espera a preferência carregar da API: enquanto carrega, o
+    // toggle fica desabilitado e o clique não muda o estado.
+    await expect(toggle).toBeEnabled()
 
     await toggle.check()
     await expect(page.getByText('Alertas de recorrentes ativados!')).toBeVisible()
@@ -76,6 +82,9 @@ test.describe('Fluxo: configurações', () => {
 
     const toggle = page.getByTestId('alert-monthly-summary-toggle')
     await expect(toggle).not.toBeChecked()
+    // Espera a preferência carregar da API: enquanto carrega, o
+    // toggle fica desabilitado e o clique não muda o estado.
+    await expect(toggle).toBeEnabled()
 
     await toggle.check()
     await expect(page.getByText('Alertas de resumo mensal ativados!')).toBeVisible()
