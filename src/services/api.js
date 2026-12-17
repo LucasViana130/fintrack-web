@@ -1,7 +1,43 @@
 import axios from 'axios'
 
+// Base das chamadas de autenticação (login, refresh, logout e afins).
+//
+// Em produção, auth NÃO chama a API direto no domínio do Render: chama
+// o caminho relativo /api no próprio domínio do front, e o rewrite do
+// vercel.json encaminha para a API. O motivo é o cookie httpOnly de
+// refresh: nascendo na resposta de uma chamada same-origin, ele é
+// first-party no domínio da Vercel. Quando a chamada ia direto para o
+// Render, o cookie era cross-site (SameSite=None) e o Safari, que
+// bloqueia cookie de terceiro, descartava o cookie ao fechar o
+// navegador — a sessão caía e pedia login toda vez. O Path=/api/auth
+// do cookie continua casando, porque o caminho público é o mesmo.
+// As demais chamadas seguem diretas para a API (VITE_API_URL), sem
+// passar pelo proxy.
+//
+// Fora de produção (dev e E2E), vale o comportamento de sempre: sem
+// VITE_API_URL, /api cai no proxy do Vite para a API local; com
+// VITE_API_URL definida, auth usa essa base. Repare que em produção a
+// VITE_API_URL continua definida na Vercel para as outras chamadas —
+// por isso a escolha não pode depender dela: build de produção usa
+// /api para auth e pronto, sem precisar mexer em variável nenhuma.
+export function resolveAuthBaseUrl(env = {}) {
+  if (env.PROD) return '/api'
+  return env.VITE_API_URL || '/api'
+}
+
+// Fora do Vite (teste em Node), import.meta.env não existe.
+const env = import.meta.env ?? {}
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: env.VITE_API_URL || '/api',
+  headers: { 'Content-Type': 'application/json' },
+})
+
+// Cliente só das rotas de autenticação, com a base same-origin acima.
+// Separado do cliente principal para as outras chamadas continuarem
+// indo direto para a API.
+export const authApi = axios.create({
+  baseURL: resolveAuthBaseUrl(env),
   headers: { 'Content-Type': 'application/json' },
 })
 
@@ -28,7 +64,7 @@ function saveSession(data) {
   if (data.user) localStorage.setItem(USER_KEY, JSON.stringify(data.user))
 }
 
-api.interceptors.request.use((config) => {
+function attachAccessToken(config) {
   // Chamadas de refresh/logout não levam o token de acesso: ele pode
   // estar expirado (é justamente o caso do refresh) e a credencial
   // dessas rotas é o cookie de refresh, que o navegador anexa
@@ -38,7 +74,10 @@ api.interceptors.request.use((config) => {
     if (token) config.headers.Authorization = `Bearer ${token}`
   }
   return config
-})
+}
+
+api.interceptors.request.use(attachAccessToken)
+authApi.interceptors.request.use(attachAccessToken)
 
 // Renovação em andamento, compartilhada. Quando o acesso expira, é
 // comum várias requisições falharem com 401 ao mesmo tempo (a tela
@@ -54,12 +93,12 @@ function refreshSession() {
   if (!refreshPromise) {
     refreshPromise = (async () => {
       // Sem corpo e sem ler token nenhum: a credencial é o cookie
-      // httpOnly. withCredentials é o que faz o navegador anexar o
-      // cookie numa chamada para outro domínio (Vercel -> Render) e
+      // httpOnly. A chamada vai pelo cliente de auth, same-origin em
+      // produção, para o navegador anexar o cookie first-party e
       // aceitar o cookie novo da rotação. Se não houver cookie (ou
       // ele tiver expirado/sido revogado), a API responde 401 e a
       // sessão encerra no interceptor abaixo.
-      const { data } = await api.post('/auth/refresh', null, {
+      const { data } = await authApi.post('/auth/refresh', null, {
         skipAuth: true,
         withCredentials: true,
       })

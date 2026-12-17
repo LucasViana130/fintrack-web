@@ -1,13 +1,15 @@
-import api, { clearSession, TOKEN_KEY, USER_KEY } from './api'
+import api, { authApi, clearSession, TOKEN_KEY, USER_KEY } from './api'
 
 export const authService = {
   async login(email, password) {
-    // withCredentials para o navegador aceitar o cookie httpOnly de
-    // refresh que a API grava na resposta (front e API são domínios
-    // diferentes em produção). É esse cookie que renova a sessão
+    // Vai pelo cliente de auth, same-origin em produção (ver api.js):
+    // assim o cookie httpOnly de refresh nasce first-party no domínio
+    // do front e o Safari não o descarta ao fechar o navegador.
+    // withCredentials para o navegador aceitar esse cookie. É ele
+    // que renova a sessão
     // quando o acesso de 15 minutos expira — ele nunca passa pelo
     // JavaScript, então um XSS não consegue lê-lo.
-    const { data } = await api.post(
+    const { data } = await authApi.post(
       '/auth/login',
       { email, password },
       { withCredentials: true },
@@ -23,7 +25,7 @@ export const authService = {
   async register(name, email, password) {
     // O cadastro não devolve tokens: ele cria a conta e a tela manda
     // para o login, que é onde a sessão (acesso + refresh) nasce.
-    const { data } = await api.post('/auth/register', { name, email, password })
+    const { data } = await authApi.post('/auth/register', { name, email, password })
     return data
   },
 
@@ -32,7 +34,7 @@ export const authService = {
     // ou não — a tela não tem como (nem deve) saber se o e-mail saiu.
     // skipAuth porque quem esqueceu a senha não tem sessão; um token
     // velho no cabeçalho só atrapalharia.
-    const { data } = await api.post(
+    const { data } = await authApi.post(
       '/auth/forgot-password',
       { email },
       { skipAuth: true },
@@ -44,7 +46,7 @@ export const authService = {
     // A credencial aqui é o token do link recebido por e-mail. Se ele
     // for inválido, expirado ou já usado, a API responde o mesmo 400
     // genérico nos três casos.
-    const { data } = await api.post(
+    const { data } = await authApi.post(
       '/auth/reset-password',
       { token, newPassword },
       { skipAuth: true },
@@ -60,7 +62,7 @@ export const authService = {
     // continuaria renovando acesso até expirar.
     clearSession()
     try {
-      await api.post('/auth/logout', null, {
+      await authApi.post('/auth/logout', null, {
         skipAuth: true,
         withCredentials: true,
         timeout: 3000,

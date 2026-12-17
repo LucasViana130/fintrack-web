@@ -1,8 +1,12 @@
 {
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
-  ]
+    "rewrites": [
+        {
+            "destination": "https://fintrack-api-xgyn.onrender.com/api/:path*",
+            "source": "/api/:path*"
+        },
+        {
+            "destination": "/index.html",
+            "source": "/(.*)"
+        }
+    ]
 }
