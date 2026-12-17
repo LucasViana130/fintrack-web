@@ -20,6 +20,18 @@ Interface de um sistema de controle financeiro pessoal.
 
 Aplicação React que consome a [FinTrack API](https://github.com/LucasViana130/Fintrack): contas, categorias, transações, transferências, orçamentos, metas de economia, recorrentes, parcelamento, importação e exportação de CSV e relatórios com gráficos. Em produção roda na Vercel e chama a API no Render; os dois em planos gratuitos. Como a API hiberna após um período sem uso, o primeiro acesso depois de um tempo parado pode demorar cerca de um minuto para carregar os dados.
 
+## Screenshots
+
+Conta de demonstração com dados fictícios.
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+| Transações | Relatórios |
+| --- | --- |
+| ![Transações](docs/screenshots/transacoes.jpg) | ![Relatórios](docs/screenshots/relatorios.jpg) |
+
+![Orçamentos](docs/screenshots/orcamentos.jpg)
+
 ## Telas e funcionalidades
 
 | Rota | Tela |
