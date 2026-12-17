@@ -23,8 +23,12 @@ export default function RecurringModal({ open, onClose, onSuccess, recurring }) 
 
   useEffect(() => {
     if (!open) return
+    // Buscas independentes: se uma falhar, a outra ainda preenche o
+    // seu select, e o toast explica o select que ficou vazio.
     accountsService.list().then(setAccounts)
+      .catch(() => toast.error('Erro ao carregar contas'))
     categoriesService.list().then(setCategories)
+      .catch(() => toast.error('Erro ao carregar categorias'))
   }, [open])
 
   useEffect(() => {
@@ -53,7 +57,7 @@ export default function RecurringModal({ open, onClose, onSuccess, recurring }) 
         accountId: +form.accountId,
         categoryId: +form.categoryId,
         type: form.type,
-        amount: parseFloat(form.amount),
+        amount: Number.parseFloat(form.amount),
         description: form.description || null,
         dayOfMonth: +form.dayOfMonth,
         // Sem mês inicial, a API assume o mês corrente.

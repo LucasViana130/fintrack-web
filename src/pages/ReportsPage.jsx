@@ -6,6 +6,7 @@ import ExpensesByCategoryChart from '../components/charts/ExpensesByCategoryChar
 import Spinner from '../components/ui/Spinner'
 import { formatCurrency, formatPercentage, currentYearMonth, firstDayOfMonth, lastDayOfMonth } from '../utils/format'
 import clsx from 'clsx'
+import toast from 'react-hot-toast'
 
 const MONTHS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez']
 
@@ -21,6 +22,9 @@ export default function ReportsPage() {
   const startDate = `${year}-${String(month).padStart(2,'0')}-01`
   const endDate   = (() => { const d = new Date(year, month, 0); return `${year}-${String(month).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` })()
 
+  // O erro de carregamento é tratado aqui dentro, com toast, então
+  // quem chama não precisa esperar a promessa: o void nos chamadores
+  // marca isso como intencional, e não como promessa esquecida.
   async function load() {
     setLoading(true)
     try {
@@ -32,10 +36,12 @@ export default function ReportsPage() {
       setSummary(sum)
       setEvolution(evo)
       setCategories(cats)
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Erro ao carregar relatórios')
     } finally { setLoading(false) }
   }
 
-  useEffect(() => { load() }, [year, month])
+  useEffect(() => { void load() }, [year, month])
 
   function prevMonth() {
     if (month === 1) { setYear(y => y - 1); setMonth(12) }

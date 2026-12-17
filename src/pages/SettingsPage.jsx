@@ -132,13 +132,15 @@ export default function SettingsPage() {
           <h2 className="font-display font-semibold text-white">Alertas por e-mail</h2>
         </div>
 
+        {/* Título de cada toggle como texto direto do span do label:
+            é esse texto que nomeia o checkbox para leitor de tela. */}
         <label className="flex items-start gap-3 cursor-pointer" htmlFor="alert-budget-toggle">
           <input type="checkbox" id="alert-budget-toggle" data-testid="alert-budget-toggle"
             className="mt-1 h-4 w-4 accent-emerald-500"
             checked={budgetAlerts} disabled={alertsLoading || alertsSaving}
             onChange={handleToggleAlert('budgetAlertsEnabled', setBudgetAlerts, 'orçamento')} />
-          <span>
-            <span className="text-sm text-white">Orçamentos</span>
+          <span className="text-sm text-white">
+            Orçamentos
             <span className="block text-xs text-slate-500 mt-0.5">
               Avisar por e-mail quando o gasto de uma categoria chegar a 80%
               do orçamento do mês e quando atingir o limite. Um aviso por
@@ -153,8 +155,8 @@ export default function SettingsPage() {
             className="mt-1 h-4 w-4 accent-emerald-500"
             checked={recurringAlerts} disabled={alertsLoading || alertsSaving}
             onChange={handleToggleAlert('recurringAlertsEnabled', setRecurringAlerts, 'recorrentes')} />
-          <span>
-            <span className="text-sm text-white">Recorrentes vencendo</span>
+          <span className="text-sm text-white">
+            Recorrentes vencendo
             <span className="block text-xs text-slate-500 mt-0.5">
               Avisar por e-mail quando um lançamento recorrente estiver
               para vencer, com até 2 dias de antecedência. Se vários
@@ -168,8 +170,8 @@ export default function SettingsPage() {
             className="mt-1 h-4 w-4 accent-emerald-500"
             checked={monthlySummary} disabled={alertsLoading || alertsSaving}
             onChange={handleToggleAlert('monthlySummaryEnabled', setMonthlySummary, 'resumo mensal')} />
-          <span>
-            <span className="text-sm text-white">Resumo mensal</span>
+          <span className="text-sm text-white">
+            Resumo mensal
             <span className="block text-xs text-slate-500 mt-0.5">
               Receber por e-mail, no começo de cada mês, o fechamento do
               mês anterior: receitas, despesas, saldo e as categorias

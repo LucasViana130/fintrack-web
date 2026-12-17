@@ -24,9 +24,14 @@ export default function Sidebar({ onClose }) {
   const navigate = useNavigate()
 
   async function handleLogout() {
-    await logout()
-    toast.success('Até logo!')
-    navigate('/login')
+    // A sessão local já é limpa dentro do logout, mesmo se a API
+    // falhar; o finally garante o toast e a ida para o login.
+    try {
+      await logout()
+    } finally {
+      toast.success('Até logo!')
+      navigate('/login')
+    }
   }
 
   const initials = user?.name
@@ -89,7 +94,7 @@ export default function Sidebar({ onClose }) {
 
         <button
           data-testid="logout-button"
-          onClick={() => { handleLogout(); onClose() }}
+          onClick={() => { void handleLogout(); onClose() }}
           className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium w-full text-left text-slate-400 hover:text-red-400 hover:bg-red-500/5 transition-all duration-150"
         >
           <LogOut size={17} />

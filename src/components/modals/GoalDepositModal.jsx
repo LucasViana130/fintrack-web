@@ -28,7 +28,7 @@ export default function GoalDepositModal({ open, onClose, onSuccess, goal }) {
     e.preventDefault()
     setLoading(true)
     try {
-      const value = parseFloat(amount)
+      const value = Number.parseFloat(amount)
       await savingsGoalsService.deposit(goal.id, direction === 'withdraw' ? -value : value)
       toast.success(direction === 'withdraw' ? 'Valor retirado da meta!' : 'Aporte registrado!')
       onSuccess?.()

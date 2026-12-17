@@ -49,8 +49,10 @@ export default function AccountModal({ open, onClose, onSuccess, account }) {
         </div>
 
         <div>
-          <label className="label">Tipo</label>
-          <div className="grid grid-cols-2 gap-2">
+          {/* Grupo de botões, não campo único: o título nomeia o
+              grupo via aria-labelledby, em vez de label solto. */}
+          <span className="label" id="account-type-label">Tipo</span>
+          <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby="account-type-label">
             {TYPES.map(t => (
               <button key={t} type="button" data-testid={`account-type-${t}`} aria-pressed={form.type === t}
                 onClick={() => !account && set('type', t)}

@@ -1,12 +1,21 @@
 import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import Sidebar from './Sidebar'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Menu, TrendingUp } from 'lucide-react'
 
 export default function AppLayout() {
   const { isAuthenticated } = useAuth()
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+
+  // Esc fecha a gaveta pelo teclado, como o botão de fechar dela
+  // e o toque no fundo escurecido.
+  useEffect(() => {
+    if (!isSidebarOpen) return
+    function onKeyDown(e) { if (e.key === 'Escape') setIsSidebarOpen(false) }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [isSidebarOpen])
 
   if (!isAuthenticated) return <Navigate to="/login" replace />
 
@@ -19,10 +28,16 @@ export default function AppLayout() {
       </div>
 
       {isSidebarOpen && (
-        <div
+        // Fundo escurecido clicável como botão de verdade, mas fora
+        // da tabulação: quem usa teclado fecha pelo botão da gaveta
+        // ou com Esc, sem um segundo botão de fechar no caminho.
+        <button
+          type="button"
+          aria-label="Fechar menu clicando fora"
+          tabIndex={-1}
           className="fixed inset-0 bg-black/50 z-30 lg:hidden"
           onClick={() => setIsSidebarOpen(false)}
-        ></div>
+        />
       )}
 
       {/* min-w-0 impede que tabelas/gráficos largos empurrem a página

@@ -72,7 +72,7 @@ export default function ForgotPasswordPage() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <label className="label" htmlFor="forgot-email">E-mail</label>
-                  <input className="input" id="forgot-email" data-testid="forgot-email" type="email" required autoFocus autoComplete="email"
+                  <input className="input" id="forgot-email" data-testid="forgot-email" type="email" required autoComplete="email"
                     value={email} onChange={e => setEmail(e.target.value)}
                     placeholder="seu@email.com" />
                 </div>

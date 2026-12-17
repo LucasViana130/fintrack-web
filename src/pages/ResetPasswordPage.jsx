@@ -65,7 +65,7 @@ export default function ResetPasswordPage() {
                 <div>
                   <label className="label" htmlFor="reset-password">Nova senha</label>
                   <div className="relative">
-                    <input className="input pr-11" id="reset-password" data-testid="reset-password" type={showPass ? 'text' : 'password'} required autoFocus autoComplete="new-password" minLength={8}
+                    <input className="input pr-11" id="reset-password" data-testid="reset-password" type={showPass ? 'text' : 'password'} required autoComplete="new-password" minLength={8}
                       value={password} onChange={e => setPassword(e.target.value)}
                       placeholder="••••••••" />
                     <button type="button" aria-label={showPass ? 'Ocultar senha' : 'Mostrar senha'}

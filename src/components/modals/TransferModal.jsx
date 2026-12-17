@@ -16,6 +16,7 @@ export default function TransferModal({ open, onClose, onSuccess, transfer }) {
   useEffect(() => {
     if (!open) return
     accountsService.list().then(setAccounts)
+      .catch(() => toast.error('Erro ao carregar contas'))
   }, [open])
 
   useEffect(() => {
@@ -44,7 +45,7 @@ export default function TransferModal({ open, onClose, onSuccess, transfer }) {
     try {
       const payload = {
         ...form,
-        amount: parseFloat(form.amount),
+        amount: Number.parseFloat(form.amount),
         fromAccountId: +form.fromAccountId,
         toAccountId: +form.toAccountId,
       }

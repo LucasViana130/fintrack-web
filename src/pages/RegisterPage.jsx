@@ -44,7 +44,7 @@ export default function RegisterPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="label" htmlFor="register-name">Nome completo</label>
-              <input className="input" id="register-name" data-testid="register-name" required autoFocus autoComplete="name" value={form.name}
+              <input className="input" id="register-name" data-testid="register-name" required autoComplete="name" value={form.name}
                 onChange={e => set('name', e.target.value)} placeholder="Seu nome" />
             </div>
             <div>

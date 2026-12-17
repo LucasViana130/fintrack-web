@@ -33,8 +33,8 @@ export default function GoalModal({ open, onClose, onSuccess, goal }) {
     try {
       const payload = {
         name: form.name.trim(),
-        targetAmount: parseFloat(form.targetAmount),
-        currentAmount: parseFloat(form.currentAmount || '0'),
+        targetAmount: Number.parseFloat(form.targetAmount),
+        currentAmount: Number.parseFloat(form.currentAmount || '0'),
         targetDate: form.targetDate || null,
       }
       if (goal) {

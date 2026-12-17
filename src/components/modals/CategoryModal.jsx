@@ -48,8 +48,10 @@ export default function CategoryModal({ open, onClose, onSuccess, category }) {
         </div>
 
         <div>
-          <label className="label">Tipo</label>
-          <div className="grid grid-cols-2 gap-2">
+          {/* Grupos de botões, não campos únicos: os títulos nomeiam
+              os grupos via aria-labelledby, em vez de label solto. */}
+          <span className="label" id="category-type-label">Tipo</span>
+          <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby="category-type-label">
             {['EXPENSE','INCOME'].map(t => (
               <button key={t} type="button" data-testid={`category-type-${t}`} aria-pressed={form.type === t}
                 onClick={() => !category && set('type', t)}
@@ -69,8 +71,8 @@ export default function CategoryModal({ open, onClose, onSuccess, category }) {
         </div>
 
         <div>
-          <label className="label">Cor</label>
-          <div className="flex flex-wrap gap-2">
+          <span className="label" id="category-color-label">Cor</span>
+          <div className="flex flex-wrap gap-2" role="group" aria-labelledby="category-color-label">
             {COLORS.map(c => (
               <button key={c} type="button" aria-label={`Cor ${c}`} data-testid={`category-color-${c}`}
                 onClick={() => set('color', c)}

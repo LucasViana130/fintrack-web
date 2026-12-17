@@ -18,7 +18,10 @@ import clsx from 'clsx'
 function displayDescription(t) {
   if (!t.description) return '—'
   if (!t.installmentGroupId) return t.description
-  return t.description.replace(/\s*\(\d+\/\d+\)$/, '') || '—'
+  const suffix = t.description.match(/\(\d+\/\d+\)$/)
+  if (!suffix) return t.description
+  // Corta o sufixo e os espaços que vinham antes dele.
+  return t.description.slice(0, suffix.index).trimEnd() || '—'
 }
 
 function InstallmentBadge({ transaction }) {
@@ -47,6 +50,9 @@ export default function TransactionsPage() {
     startDate: firstDayOfMonth(), endDate: lastDayOfMonth()
   })
 
+  // O erro de carregamento é tratado aqui dentro, com toast, então
+  // quem chama não precisa esperar a promessa: o void nos chamadores
+  // marca isso como intencional, e não como promessa esquecida.
   const load = useCallback(async () => {
     setLoading(true)
     try {
@@ -59,14 +65,19 @@ export default function TransactionsPage() {
       const data = await transactionsService.list(params)
       setTrans(data.content || [])
       setTotalPages(data.totalPages || 0)
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Erro ao carregar transações')
     } finally { setLoading(false) }
   }, [page, filters])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => { void load() }, [load])
 
   useEffect(() => {
+    // Sem o catch, uma falha aqui viraria rejeição não tratada e os
+    // selects de filtro ficariam vazios sem explicação.
     Promise.all([categoriesService.list(), accountsService.list()])
       .then(([cats, accs]) => { setCategories(cats); setAccounts(accs) })
+      .catch(() => toast.error('Erro ao carregar contas e categorias'))
   }, [])
 
   // scope: 'one' apaga só a parcela clicada; 'group' apaga o
@@ -82,7 +93,7 @@ export default function TransactionsPage() {
         toast.success('Transação deletada!')
       }
       setDeleting(null)
-      load()
+      void load()
     } catch { toast.error('Erro ao deletar') }
     finally { setDelLoading(false) }
   }

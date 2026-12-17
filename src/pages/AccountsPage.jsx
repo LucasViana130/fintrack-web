@@ -19,13 +19,17 @@ export default function AccountsPage() {
   const [deleting, setDeleting] = useState(null)
   const [delLoading, setDelLoading] = useState(false)
 
+  // O erro de carregamento é tratado aqui dentro, com toast, então
+  // quem chama não precisa esperar a promessa: o void nos chamadores
+  // marca isso como intencional, e não como promessa esquecida.
   async function load() {
     setLoading(true)
     try { setAccounts(await accountsService.list()) }
+    catch (err) { toast.error(err.response?.data?.message || 'Erro ao carregar contas') }
     finally { setLoading(false) }
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => { void load() }, [])
 
   async function handleDelete() {
     setDelLoading(true)
@@ -33,7 +37,7 @@ export default function AccountsPage() {
       await accountsService.deactivate(deleting.id)
       toast.success('Conta desativada!')
       setDeleting(null)
-      load()
+      void load()
     } catch (err) {
       toast.error(err.response?.data?.message || 'Erro ao desativar conta')
     } finally { setDelLoading(false) }

@@ -12,6 +12,15 @@ export default function Modal({ open, onClose, title, children, size = 'md' }) {
     return () => { document.body.style.overflow = '' }
   }, [open])
 
+  // Esc fecha o diálogo pelo teclado, como o botão Fechar; o
+  // clique no fundo é só um atalho de mouse (ver abaixo).
+  useEffect(() => {
+    if (!open) return
+    function onKeyDown(e) { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [open, onClose])
+
   if (!open) return null
 
   const sizes = {
@@ -22,11 +31,17 @@ export default function Modal({ open, onClose, title, children, size = 'md' }) {
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      {/* Fundo clicável como botão de verdade, mas fora da
+          tabulação para não duplicar o botão Fechar do diálogo:
+          no teclado, fecha pelo Fechar ou com Esc. */}
+      <button
+        type="button"
+        aria-label="Fechar janela"
+        tabIndex={-1}
+        onClick={onClose}
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in"
+      />
       <div
         role="dialog"
         aria-modal="true"

@@ -22,6 +22,7 @@ export default function BudgetModal({ open, onClose, onSuccess, budget, budgets 
       // Orçamento limita gasto, então só categoria de despesa entra.
       setCategories(all.filter(c => c.type === 'EXPENSE'))
     })
+      .catch(() => toast.error('Erro ao carregar categorias'))
   }, [open])
 
   useEffect(() => {
@@ -42,7 +43,7 @@ export default function BudgetModal({ open, onClose, onSuccess, budget, budgets 
     try {
       const payload = {
         categoryId: +form.categoryId,
-        monthlyLimit: parseFloat(form.monthlyLimit),
+        monthlyLimit: Number.parseFloat(form.monthlyLimit),
       }
       if (budget) {
         await budgetsService.update(budget.id, payload)

@@ -10,6 +10,7 @@ import SkeletonCard from '../components/ui/SkeletonCard'
 import { formatCurrency, formatDate, currentYearMonth, firstDayOfMonth, lastDayOfMonth } from '../utils/format'
 import { useAuth } from '../context/AuthContext'
 import clsx from 'clsx'
+import toast from 'react-hot-toast'
 
 export default function DashboardPage() {
   const { user }                  = useAuth()
@@ -22,6 +23,9 @@ export default function DashboardPage() {
   const [showModal, setShowModal] = useState(false)
   const { year, month }           = currentYearMonth()
 
+  // O erro de carregamento é tratado aqui dentro, com toast, então
+  // quem chama não precisa esperar a promessa: o void nos chamadores
+  // marca isso como intencional, e não como promessa esquecida.
   async function load() {
     setLoading(true)
     try {
@@ -37,12 +41,14 @@ export default function DashboardPage() {
       setCategories(cats)
       setTrans(trans.content || [])
       setAccounts(accs)
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Erro ao carregar o resumo')
     } finally {
       setLoading(false)
     }
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => { void load() }, [])
 
   const totalBalance = accounts.reduce((s, a) => s + (a.balance || 0), 0)
 

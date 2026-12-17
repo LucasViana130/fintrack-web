@@ -16,13 +16,17 @@ export default function CategoriesPage() {
   const [delLoading, setDelLoading] = useState(false)
   const [tab, setTab]               = useState('EXPENSE')
 
+  // O erro de carregamento é tratado aqui dentro, com toast, então
+  // quem chama não precisa esperar a promessa: o void nos chamadores
+  // marca isso como intencional, e não como promessa esquecida.
   async function load() {
     setLoading(true)
     try { setCategories(await categoriesService.list()) }
+    catch (err) { toast.error(err.response?.data?.message || 'Erro ao carregar categorias') }
     finally { setLoading(false) }
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => { void load() }, [])
 
   async function handleDelete() {
     setDelLoading(true)
@@ -30,7 +34,7 @@ export default function CategoriesPage() {
       await categoriesService.deactivate(deleting.id)
       toast.success('Categoria desativada!')
       setDeleting(null)
-      load()
+      void load()
     } catch (err) {
       toast.error(err.response?.data?.message || 'Erro ao desativar')
     } finally { setDelLoading(false) }

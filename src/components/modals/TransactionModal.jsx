@@ -13,7 +13,7 @@ const EMPTY = { accountId: '', categoryId: '', type: 'EXPENSE', amount: '', desc
 // centavos, resto distribuído um centavo nas primeiras parcelas.
 // Assim o que a tela promete é exatamente o que será criado.
 function installmentPreview(totalAmount, installments) {
-  const totalCents = Math.round(parseFloat(totalAmount) * 100)
+  const totalCents = Math.round(Number.parseFloat(totalAmount) * 100)
   if (!totalCents || totalCents <= 0 || !installments) return null
   const base = Math.floor(totalCents / installments)
   const remainder = totalCents % installments
@@ -31,6 +31,7 @@ export default function TransactionModal({ open, onClose, onSuccess, transaction
     if (!open) return
     Promise.all([accountsService.list(), categoriesService.list()])
       .then(([accs, cats]) => { setAccounts(accs); setCategories(cats) })
+      .catch(() => toast.error('Erro ao carregar contas e categorias'))
   }, [open])
 
   useEffect(() => {
@@ -59,7 +60,7 @@ export default function TransactionModal({ open, onClose, onSuccess, transaction
       if (transaction) {
         const payload = {
           accountId: +form.accountId, categoryId: +form.categoryId, type: form.type,
-          amount: parseFloat(form.amount), description: form.description, date: form.date,
+          amount: Number.parseFloat(form.amount), description: form.description, date: form.date,
         }
         await transactionsService.update(transaction.id, payload)
         toast.success('Transação atualizada!')
@@ -70,7 +71,7 @@ export default function TransactionModal({ open, onClose, onSuccess, transaction
           accountId: +form.accountId,
           categoryId: +form.categoryId,
           type: form.type,
-          totalAmount: parseFloat(form.amount),
+          totalAmount: Number.parseFloat(form.amount),
           installments: +form.installments,
           description: form.description,
           firstDate: form.date,
@@ -79,7 +80,7 @@ export default function TransactionModal({ open, onClose, onSuccess, transaction
       } else {
         const payload = {
           accountId: +form.accountId, categoryId: +form.categoryId, type: form.type,
-          amount: parseFloat(form.amount), description: form.description, date: form.date,
+          amount: Number.parseFloat(form.amount), description: form.description, date: form.date,
         }
         await transactionsService.create(payload)
         toast.success('Transação registrada!')
