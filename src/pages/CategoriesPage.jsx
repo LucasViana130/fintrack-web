@@ -42,7 +42,7 @@ export default function CategoriesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between animate-fade-in">
+      <div className="flex flex-wrap items-center justify-between gap-3 animate-fade-in">
         <div>
           <h1 className="font-display text-2xl font-bold text-white">Categorias</h1>
           <p className="text-slate-500 text-sm mt-0.5">Organize suas transações por categoria</p>
@@ -85,7 +85,7 @@ export default function CategoriesPage() {
               <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                 <Lock size={11} /> Categorias padrão
               </p>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                 {defaults.map((c, i) => (
                   <div key={c.id} className={`card p-3.5 flex items-center gap-3 animate-fade-in stagger-${Math.min(i+1,6)}`}>
                     <div className="w-8 h-8 rounded-lg flex-shrink-0 flex items-center justify-center text-xs font-bold text-white"
@@ -106,7 +106,7 @@ export default function CategoriesPage() {
           {custom.length > 0 && (
             <div>
               <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-3">Suas categorias</p>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                 {custom.map((c, i) => (
                   <div key={c.id} data-testid="category-card" className={`card p-3.5 flex items-center gap-3 group hover:border-white/10 transition-all animate-fade-in stagger-${Math.min(i+1,6)}`}>
                     <div className="w-8 h-8 rounded-lg flex-shrink-0 flex items-center justify-center text-xs font-bold text-white"

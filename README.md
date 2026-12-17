@@ -86,7 +86,7 @@ Limitações conhecidas: o token de acesso continua no `localStorage`, então um
 
 ## Testes
 
-A suíte Playwright tem 48 testes em dois projetos:
+A suíte Playwright tem 49 testes em dois projetos:
 
 - **`api`** (`e2e/api/`): testes que falam direto com a API usando o `request` do Playwright, sem navegador.
 - **`chromium`** (`e2e/fluxos/`): fluxos na interface, em viewport desktop.

@@ -31,7 +31,7 @@ export default function Modal({ open, onClose, title, children, size = 'md' }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative w-full ${sizes[size]} card border border-white/10 shadow-2xl animate-slide-up`}
+        className={`relative w-full ${sizes[size]} max-h-[calc(100dvh-2rem)] overflow-y-auto card border border-white/10 shadow-2xl animate-slide-up`}
       >
         <div className="flex items-center justify-between p-5 border-b border-white/5">
           <h2 id={titleId} className="font-display text-lg font-semibold text-slate-100">{title}</h2>

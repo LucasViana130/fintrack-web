@@ -117,12 +117,12 @@ export default function TransactionsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between animate-fade-in">
+      <div className="flex flex-wrap items-center justify-between gap-3 animate-fade-in">
         <div>
           <h1 className="font-display text-2xl font-bold text-white">Transações</h1>
           <p className="text-slate-500 text-sm mt-0.5">Gerencie suas receitas e despesas</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button className="btn-secondary flex items-center gap-2"
             data-testid="export-csv-button" onClick={handleExport} disabled={exporting}>
             <Download size={16} /> {exporting ? 'Exportando...' : 'Exportar CSV'}
@@ -134,7 +134,7 @@ export default function TransactionsPage() {
       </div>
 
       <div className="card p-4 animate-fade-in">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
           <div>
             <label className="label text-xs" htmlFor="filter-type">Tipo</label>
             <select className="input text-sm py-2" id="filter-type" data-testid="filter-type" value={filters.type} onChange={e => setFilter('type', e.target.value)}>
