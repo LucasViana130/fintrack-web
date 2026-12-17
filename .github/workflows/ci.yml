@@ -49,3 +49,31 @@ jobs:
 
       - name: Compilar para produção
         run: npm run build
+
+  # Análise de qualidade no SonarQube Cloud (gratuito para
+  # repositório público), pela action oficial. Job separado do
+  # build: se o quality gate reprovar, o erro aparece isolado.
+  # As propriedades ficam em sonar-project.properties; aqui só
+  # entra o token, pelo secret do repo. Em PR vindo de fork o
+  # secret não existe, então o job é pulado em vez de falhar.
+  sonar:
+    name: Análise SonarQube Cloud
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+        with:
+          # Histórico completo: o Sonar usa o blame para saber o
+          # que é código novo e aplicar o quality gate nele.
+          fetch-depth: 0
+
+      - name: Analisar no SonarQube Cloud
+        uses: SonarSource/sonarqube-scan-action@v8
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          # Espera o quality gate e reprova o CI se ele falhar:
+          # análise que ninguém olha não protege nada.
+          args: >
+            -Dsonar.qualitygate.wait=true

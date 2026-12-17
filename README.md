@@ -9,6 +9,7 @@ Interface de um sistema de controle financeiro pessoal.
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38BDF8?style=flat-square&logo=tailwindcss)](https://tailwindcss.com/)
 [![CI frontend](https://github.com/LucasViana130/fintrack-web/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasViana130/fintrack-web/actions/workflows/ci.yml)
 [![E2E e API](https://github.com/LucasViana130/fintrack-web/actions/workflows/e2e.yml/badge.svg)](https://github.com/LucasViana130/fintrack-web/actions/workflows/e2e.yml)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=LucasViana130_fintrack-web&metric=alert_status)](https://sonarcloud.io/dashboard?id=LucasViana130_fintrack-web)
 [![Deploy](https://img.shields.io/badge/Deploy-Vercel-black?style=flat-square&logo=vercel)](https://vercel.com)
 
 [Aplicação](https://fintrack-web-rosy.vercel.app) ·
@@ -108,6 +109,8 @@ npm run test:e2e:report # relatório HTML da última execução
 Variáveis opcionais: `E2E_API_URL` (padrão `http://localhost:8080/api`) e `E2E_BASE_URL` (padrão `http://localhost:5173`). Mais detalhes em [`e2e/README.md`](e2e/README.md).
 
 No CI (GitHub Actions), um workflow faz o build a cada push e outro sobe PostgreSQL e a API de verdade para rodar a suíte E2E completa. O deploy na Vercel é automático a cada push na `main`.
+
+A qualidade do código é analisada no [SonarQube Cloud](https://sonarcloud.io/dashboard?id=LucasViana130_fintrack-web) a cada push, com quality gate travando o CI. A análise vai sem cobertura de linha, de propósito: o front não tem suíte unitária — a prova é o E2E — e inventar um número seria pior que não ter.
 
 ## Estrutura
 
