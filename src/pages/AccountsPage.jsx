@@ -6,6 +6,7 @@ import ConfirmDialog from '../components/ui/ConfirmDialog'
 import EmptyState from '../components/ui/EmptyState'
 import Spinner from '../components/ui/Spinner'
 import { formatCurrency, ACCOUNT_TYPE_LABELS } from '../utils/format'
+import { isOwnAccount, sharingBadge, splitAccountTotals } from '../utils/accounts'
 import toast from 'react-hot-toast'
 import clsx from 'clsx'
 
@@ -43,7 +44,10 @@ export default function AccountsPage() {
     } finally { setDelLoading(false) }
   }
 
-  const totalBalance = accounts.reduce((s, a) => s + (a.balance || 0), 0)
+  // Mesma regra do dashboard (fatia 5): o consolidado é só das contas
+  // próprias; o saldo compartilhado com a pessoa fica numa linha
+  // separada, sem somar no total dela.
+  const { ownTotal, sharedWithMeTotal, hasSharedWithMe } = splitAccountTotals(accounts)
 
   return (
     <div className="space-y-6">
@@ -60,10 +64,17 @@ export default function AccountsPage() {
       {/* Total */}
       {!loading && accounts.length > 0 && (
         <div className="card p-5 border border-brand-500/20 animate-fade-in">
-          <p className="text-sm text-slate-500 mb-1">Saldo total consolidado</p>
-          <p data-testid="accounts-total-balance" className={clsx('font-display text-3xl font-bold', totalBalance >= 0 ? 'text-white' : 'text-red-400')}>
-            {formatCurrency(totalBalance)}
+          <p className="text-sm text-slate-500 mb-1">
+            {hasSharedWithMe ? 'Saldo das suas contas' : 'Saldo total consolidado'}
           </p>
+          <p data-testid="accounts-total-balance" className={clsx('font-display text-3xl font-bold', ownTotal >= 0 ? 'text-white' : 'text-red-400')}>
+            {formatCurrency(ownTotal)}
+          </p>
+          {hasSharedWithMe && (
+            <p data-testid="accounts-shared-balance" className="text-sm text-slate-500 mt-1">
+              Compartilhadas com você: {formatCurrency(sharedWithMeTotal)}
+            </p>
+          )}
         </div>
       )}
 
@@ -87,8 +98,16 @@ export default function AccountsPage() {
                   <div>
                     <p className="font-medium text-slate-200">{a.name}</p>
                     <p className="text-xs text-slate-500">{ACCOUNT_TYPE_LABELS[a.type]}</p>
+                    {sharingBadge(a) && (
+                      <p data-testid="account-sharing-badge" className="text-xs text-brand-400 mt-0.5">
+                        {sharingBadge(a)}
+                      </p>
+                    )}
                   </div>
                 </div>
+                {/* Renomear/desativar é só do dono: para o convidado os
+                    botões nem aparecem (o backend também recusa). */}
+                {isOwnAccount(a) && (
                 <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                   <button className="btn-ghost p-1.5 rounded-lg text-sm" aria-label={`Editar conta ${a.name}`} data-testid="account-edit-button" onClick={() => { setEditing(a); setShowModal(true) }}>
                     <Pencil size={14} />
@@ -97,6 +116,7 @@ export default function AccountsPage() {
                     <Trash2 size={14} />
                   </button>
                 </div>
+                )}
               </div>
 
               <div>

@@ -8,6 +8,7 @@ import ExpensesByCategoryChart from '../components/charts/ExpensesByCategoryChar
 import TransactionModal from '../components/modals/TransactionModal'
 import SkeletonCard from '../components/ui/SkeletonCard'
 import { formatCurrency, formatDate, currentYearMonth, firstDayOfMonth, lastDayOfMonth } from '../utils/format'
+import { sharingBadge, splitAccountTotals } from '../utils/accounts'
 import { useAuth } from '../context/AuthContext'
 import clsx from 'clsx'
 import toast from 'react-hot-toast'
@@ -50,7 +51,10 @@ export default function DashboardPage() {
 
   useEffect(() => { void load() }, [])
 
-  const totalBalance = accounts.reduce((s, a) => s + (a.balance || 0), 0)
+  // Totais separados (fatia 5): o card principal é só o saldo das
+  // contas próprias. Conta compartilhada com a pessoa aparece numa
+  // linha à parte, sem somar, porque aquele saldo não é dela.
+  const { ownTotal, sharedWithMeTotal, hasSharedWithMe } = splitAccountTotals(accounts)
 
   return (
     <div className="space-y-6">
@@ -75,14 +79,18 @@ export default function DashboardPage() {
         ) : (
           <>
             <StatCard
-              label="Saldo total"
+              label={hasSharedWithMe ? 'Saldo das suas contas' : 'Saldo total'}
               testId="dashboard-total-balance"
-              value={totalBalance}
+              value={ownTotal}
+              detail={hasSharedWithMe
+                ? `Compartilhadas com você: ${formatCurrency(sharedWithMeTotal)}`
+                : null}
+              detailTestId="dashboard-shared-balance"
               icon={Wallet}
               iconColor="text-brand-400"
               iconBg="bg-brand-500/10"
               className="stagger-1 animate-slide-up"
-              valueColor={totalBalance >= 0 ? 'text-white' : 'text-red-400'}
+              valueColor={ownTotal >= 0 ? 'text-white' : 'text-red-400'}
             />
             <StatCard
               label="Receitas do mês"
@@ -184,6 +192,11 @@ export default function DashboardPage() {
                   <div>
                     <p className="text-sm font-medium text-slate-200">{a.name}</p>
                     <p className="text-xs text-slate-500">{a.type}</p>
+                    {sharingBadge(a) && (
+                      <p data-testid="dashboard-account-sharing-badge" className="text-xs text-brand-400 mt-0.5">
+                        {sharingBadge(a)}
+                      </p>
+                    )}
                   </div>
                   <span className={clsx('text-sm font-semibold', a.balance >= 0 ? 'text-slate-200' : 'text-red-400')}>
                     {formatCurrency(a.balance)}
@@ -200,7 +213,7 @@ export default function DashboardPage() {
   )
 }
 
-function StatCard({ label, value, icon: Icon, iconColor, iconBg, className, valueColor = 'text-white', testId }) {
+function StatCard({ label, value, icon: Icon, iconColor, iconBg, className, valueColor = 'text-white', testId, detail = null, detailTestId }) {
   return (
     // data-testid no card inteiro: o teste afirma o valor exibido sem
     // depender da ordem dos cards na tela.
@@ -214,6 +227,9 @@ function StatCard({ label, value, icon: Icon, iconColor, iconBg, className, valu
       <p className={clsx('text-2xl font-display font-bold', valueColor)}>
         {formatCurrency(value)}
       </p>
+      {detail && (
+        <p data-testid={detailTestId} className="text-xs text-slate-500 mt-1">{detail}</p>
+      )}
     </div>
   )
 }
