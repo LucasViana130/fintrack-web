@@ -56,3 +56,36 @@ export function sharingBadge(account) {
   if (account?.shared) return 'Compartilhada'
   return null
 }
+
+// Quem pode escrever numa conta: dono e editor. Leitor só lê — os
+// seletores de escrita (nova transação, transferência, recorrente,
+// importação) nem oferecem a conta só-leitura, e as ações de
+// editar/excluir somem das listas. Esconder é cortesia, não
+// segurança: quem garante é o backend, com 403.
+export function canWriteAccount(account) {
+  return account?.role !== 'VIEWER'
+}
+
+// Mesmo julgamento para o papel que vem solto nos lançamentos
+// (accountRole da transação/recorrente, from/toAccountRole da
+// transferência). Papel nulo é o lado mascarado da transferência —
+// sem acesso àquele lado, não há escrita.
+export function canWriteRole(role) {
+  return role === 'OWNER' || role === 'EDITOR'
+}
+
+export function writableAccounts(accounts = []) {
+  return accounts.filter(canWriteAccount)
+}
+
+// Nome da conta nos seletores: a compartilhada com você ganha o
+// sufixo para a sua "Nubank" e a compartilhada "Nubank" não serem
+// indistinguíveis na hora de escolher onde lançar.
+export function accountOptionLabel(account) {
+  return isSharedWithMe(account) ? `${account.name} (compartilhada)` : account.name
+}
+
+// Rótulo do papel gravado do convidado, para modal e aceite.
+export function shareRoleLabel(role) {
+  return role === 'EDITOR' ? 'Edição' : 'Leitura'
+}

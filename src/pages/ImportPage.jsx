@@ -6,6 +6,7 @@ import { accountsService } from '../services/accounts.service'
 import { categoriesService } from '../services/categories.service'
 import Spinner from '../components/ui/Spinner'
 import { formatCurrency, formatDate } from '../utils/format'
+import { accountOptionLabel, isSharedWithMe, writableAccounts } from '../utils/accounts'
 import toast from 'react-hot-toast'
 
 // Página de importação de extrato em CSV. É página própria, e não
@@ -31,16 +32,26 @@ export default function ImportPage() {
   const [importing, setImporting]   = useState(false)
 
   useEffect(() => {
-    Promise.all([accountsService.list(), categoriesService.list()])
-      .then(([accs, cats]) => {
-        // Só conta ativa recebe importação, igual ao servidor.
-        const activeAccounts = accs.filter(a => a.active)
-        setAccounts(activeAccounts)
-        if (activeAccounts.length > 0) setAccountId(String(activeAccounts[0].id))
-        setCategories(cats.filter(c => c.active))
+    accountsService.list()
+      .then(accs => {
+        // Importar é escrita: só conta ativa onde sou dono/editor.
+        // A pré-seleção é a primeira dessas, nunca uma só-leitura.
+        const writable = writableAccounts(accs.filter(a => a.active))
+        setAccounts(writable)
+        if (writable.length > 0) setAccountId(String(writable[0].id))
       })
-      .catch(() => toast.error('Erro ao carregar contas e categorias'))
+      .catch(() => toast.error('Erro ao carregar contas'))
   }, [])
+
+  // Categorias do livro-caixa da conta de destino: na compartilhada
+  // comigo, padrão + as do dono dela; na minha, padrão + as minhas.
+  useEffect(() => {
+    if (!accountId) return
+    const account = accounts.find(a => String(a.id) === String(accountId))
+    categoriesService.list(isSharedWithMe(account) ? account.id : undefined)
+      .then(cats => setCategories(cats.filter(c => c.active)))
+      .catch(() => toast.error('Erro ao carregar categorias'))
+  }, [accountId, accounts])
 
   // Categoria padrão de cada tipo, para a linha já vir preenchida:
   // "Outros (despesa)"/"Outros (receita)" do sistema, ou a primeira
@@ -129,7 +140,7 @@ export default function ImportPage() {
             <select id="import-account" data-testid="import-account-select" className="input"
               value={accountId} onChange={e => setAccountId(e.target.value)}>
               {accounts.map(account => (
-                <option key={account.id} value={account.id}>{account.name}</option>
+                <option key={account.id} value={account.id}>{accountOptionLabel(account)}</option>
               ))}
             </select>
           </div>

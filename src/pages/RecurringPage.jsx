@@ -6,6 +6,7 @@ import ConfirmDialog from '../components/ui/ConfirmDialog'
 import EmptyState from '../components/ui/EmptyState'
 import Spinner from '../components/ui/Spinner'
 import { formatCurrency, formatDate } from '../utils/format'
+import { canWriteRole } from '../utils/accounts'
 import toast from 'react-hot-toast'
 
 // Página das regras recorrentes. Listar aqui (e listar transações)
@@ -99,13 +100,17 @@ export default function RecurringPage() {
                     {item.description || item.categoryName}
                   </p>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    {item.categoryName} · {item.accountName} · todo dia {item.dayOfMonth}
+                    {item.categoryName} · {item.accountName}
+                    {item.accountRole && item.accountRole !== 'OWNER' ? ' (compartilhada)' : ''}
+                    {' '}· todo dia {item.dayOfMonth}
                   </p>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <span className={`font-display font-bold ${item.type === 'INCOME' ? 'text-emerald-400' : 'text-red-400'}`}>
                     {item.type === 'INCOME' ? '+' : '−'} {formatCurrency(item.amount)}
                   </span>
+                  {/* Leitor vê a regra, mas não pausa/edita/exclui. */}
+                  {canWriteRole(item.accountRole) && (
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                     <button className="btn-ghost p-1.5 rounded-lg text-sm"
                       aria-label={item.active ? `Pausar ${item.description || item.categoryName}` : `Reativar ${item.description || item.categoryName}`}
@@ -124,6 +129,7 @@ export default function RecurringPage() {
                       <Trash2 size={14} />
                     </button>
                   </div>
+                  )}
                 </div>
               </div>
               <p className="text-xs text-slate-500 mt-3">

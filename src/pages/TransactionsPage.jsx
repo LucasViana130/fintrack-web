@@ -9,6 +9,7 @@ import Modal from '../components/ui/Modal'
 import EmptyState from '../components/ui/EmptyState'
 import Spinner from '../components/ui/Spinner'
 import { formatCurrency, formatDate, firstDayOfMonth, lastDayOfMonth } from '../utils/format'
+import { accountOptionLabel, canWriteRole } from '../utils/accounts'
 import toast from 'react-hot-toast'
 import clsx from 'clsx'
 
@@ -22,6 +23,18 @@ function displayDescription(t) {
   if (!suffix) return t.description
   // Corta o sufixo e os espaços que vinham antes dele.
   return t.description.slice(0, suffix.index).trimEnd() || '—'
+}
+
+// Autoria na conta compartilhada: quem lançou importa quando não é
+// só você no extrato. Na conta própria, mostrar seria ruído.
+function CreatedBy({ transaction }) {
+  if (!transaction.createdByName || transaction.accountRole === 'OWNER'
+      || !transaction.accountRole) return null
+  return (
+    <span data-testid="transaction-created-by" className="text-xs text-slate-500">
+      {' '}· por {transaction.createdByName}
+    </span>
+  )
 }
 
 function InstallmentBadge({ transaction }) {
@@ -165,7 +178,7 @@ export default function TransactionsPage() {
             <label className="label text-xs" htmlFor="filter-account">Conta</label>
             <select className="input text-sm py-2" id="filter-account" data-testid="filter-account" value={filters.accountId} onChange={e => setFilter('accountId', e.target.value)}>
               <option value="">Todas</option>
-              {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+              {accounts.map(a => <option key={a.id} value={a.id}>{accountOptionLabel(a)}</option>)}
             </select>
           </div>
           <div>
@@ -204,7 +217,7 @@ export default function TransactionsPage() {
                   {transactions.map(t => (
                     <tr key={t.id} data-testid="transaction-row" className="hover:bg-white/2 transition-colors group">
                       <td className="px-4 py-3 text-sm text-slate-400 font-mono">{formatDate(t.date)}</td>
-                      <td className="px-4 py-3 text-sm text-slate-200 max-w-xs truncate">{displayDescription(t)}<InstallmentBadge transaction={t} /></td>
+                      <td className="px-4 py-3 text-sm text-slate-200 max-w-xs truncate">{displayDescription(t)}<InstallmentBadge transaction={t} /><CreatedBy transaction={t} /></td>
                       <td className="px-4 py-3 text-sm text-slate-400">{t.account?.name}</td>
                       <td className="px-4 py-3">
                         <span className="flex items-center gap-1.5 text-sm text-slate-300">
@@ -224,6 +237,9 @@ export default function TransactionsPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3">
+                        {/* Leitor não vê editar/excluir (o backend
+                            também recusa com 403). */}
+                        {canWriteRole(t.accountRole) && (
                         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                           <button className="btn-ghost p-1.5 rounded-lg" aria-label={`Editar transação ${t.description || t.id}`} data-testid="transaction-edit-button" onClick={() => { setEditing(t); setShowModal(true) }}>
                             <Pencil size={14} />
@@ -232,6 +248,7 @@ export default function TransactionsPage() {
                             <Trash2 size={14} />
                           </button>
                         </div>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -248,13 +265,14 @@ export default function TransactionsPage() {
                       {t.type === 'INCOME' ? '+' : '-'}{formatCurrency(t.amount)}
                     </span>
                   </div>
-                  <p className="text-sm font-medium text-slate-200 truncate mb-1">{displayDescription(t)}<InstallmentBadge transaction={t} /></p>
+                  <p className="text-sm font-medium text-slate-200 truncate mb-1">{displayDescription(t)}<InstallmentBadge transaction={t} /><CreatedBy transaction={t} /></p>
                   <div className="flex items-center justify-between text-xs text-slate-500">
                     <span className="flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full flex-shrink-0"
                         style={{ backgroundColor: t.category?.color || '#64748b' }} />
                       {t.category?.name} · {t.account?.name}
                     </span>
+                    {canWriteRole(t.accountRole) && (
                     <div className="flex items-center gap-1">
                       <button className="btn-ghost p-1" aria-label={`Editar transação ${t.description || t.id}`} data-testid="transaction-edit-button" onClick={() => { setEditing(t); setShowModal(true) }}>
                         <Pencil size={12} />
@@ -263,6 +281,7 @@ export default function TransactionsPage() {
                         <Trash2 size={12} />
                       </button>
                     </div>
+                    )}
                   </div>
                 </div>
               ))}

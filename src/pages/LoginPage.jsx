@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { TrendingUp, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { PENDING_INVITE_TOKEN_KEY } from '../services/sharing.service'
 import Spinner from '../components/ui/Spinner'
 import toast from 'react-hot-toast'
 
@@ -17,7 +18,10 @@ export default function LoginPage() {
     try {
       await login(email, password)
       toast.success('Bem-vindo de volta!')
-      navigate('/dashboard')
+      // Veio do link de convite: volta para aceitar em vez de cair
+      // no dashboard e perder o convite de vista.
+      navigate(sessionStorage.getItem(PENDING_INVITE_TOKEN_KEY)
+        ? '/accept-invite' : '/dashboard')
     } catch (err) {
       toast.error(err.response?.data?.message || 'E-mail ou senha inválidos')
     }

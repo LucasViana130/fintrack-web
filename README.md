@@ -40,7 +40,8 @@ Conta de demonstração com dados fictícios.
 | `/login`, `/register` | Acesso e cadastro |
 | `/forgot-password`, `/reset-password` | Recuperação de senha: pedido do link por e-mail (confirmação genérica, não revela se a conta existe) e definição da senha nova a partir do link |
 | `/dashboard` | Resumo do mês, evolução do saldo e despesas por categoria |
-| `/accounts` | Contas e saldos |
+| `/accounts` | Contas e saldos; compartilhar uma conta com outra pessoa (leitura ou edição), convites pendentes para aceitar/recusar e sair de um compartilhamento |
+| `/accept-invite` | Aceite do convite de compartilhamento pelo link do e-mail (prévia pública; aceitar exige estar logado com o e-mail convidado) |
 | `/categories` | Categorias de receita e despesa |
 | `/transactions` | Transações com filtros; criação avulsa ou parcelada, com prévia das parcelas e selo `i/N`; botão de exportar CSV respeitando os filtros |
 | `/transfers` | Transferências entre contas |
@@ -87,7 +88,7 @@ Limitações conhecidas: o token de acesso continua no `localStorage`, então um
 
 ## Testes
 
-A suíte Playwright tem 49 testes em dois projetos:
+A suíte Playwright tem 52 testes em dois projetos:
 
 - **`api`** (`e2e/api/`): testes que falam direto com a API usando o `request` do Playwright, sem navegador.
 - **`chromium`** (`e2e/fluxos/`): fluxos na interface, em viewport desktop.

@@ -124,6 +124,13 @@ api.interceptors.response.use(
     const config = err.config
     const url = config?.url || ''
 
+    // A prévia pública do convite (/share-invites/{token}) também
+    // fica fora: quem está nela pode não ter sessão, e um 401 dela
+    // não pode derrubar para /login no meio do aceite. O aceite em
+    // si (.../accept) e os pendentes exigem sessão e seguem o fluxo
+    // normal de renovação.
+    const ehPreviaConvite = /^\/share-invites\/[^/]+$/.test(url)
+
     // Um 401 vindo do próprio login/cadastro significa "credencial
     // errada", não "sessão expirada": nesse caso não redirecionamos,
     // porque recarregar a página apagaria o toast com o erro antes de
@@ -139,7 +146,7 @@ api.interceptors.response.use(
       url.includes('/auth/forgot-password') ||
       url.includes('/auth/reset-password')
 
-    if (err.response?.status !== 401 || ehAutenticacao || !config) {
+    if (err.response?.status !== 401 || ehAutenticacao || ehPreviaConvite || !config) {
       return Promise.reject(err)
     }
 

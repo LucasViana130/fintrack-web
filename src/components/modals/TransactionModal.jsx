@@ -5,6 +5,7 @@ import { transactionsService } from '../../services/transactions.service'
 import { accountsService } from '../../services/accounts.service'
 import { categoriesService } from '../../services/categories.service'
 import { today, formatCurrency } from '../../utils/format'
+import { accountOptionLabel, isSharedWithMe, writableAccounts } from '../../utils/accounts'
 import toast from 'react-hot-toast'
 
 const EMPTY = { accountId: '', categoryId: '', type: 'EXPENSE', amount: '', description: '', date: today(), installment: false, installments: 2 }
@@ -29,10 +30,32 @@ export default function TransactionModal({ open, onClose, onSuccess, transaction
 
   useEffect(() => {
     if (!open) return
-    Promise.all([accountsService.list(), categoriesService.list()])
-      .then(([accs, cats]) => { setAccounts(accs); setCategories(cats) })
-      .catch(() => toast.error('Erro ao carregar contas e categorias'))
+    // Seletor de escrita: conta só-leitura nem aparece. As
+    // categorias dependem da conta escolhida (ver efeito abaixo),
+    // então aqui só as contas vêm.
+    accountsService.list()
+      .then(accs => setAccounts(writableAccounts(accs)))
+      .catch(() => toast.error('Erro ao carregar contas'))
   }, [open])
+
+  // Categoria pertence ao livro-caixa da conta: na conta
+  // compartilhada comigo, as opções são padrão + as do dono dela;
+  // na minha, padrão + as minhas. Trocar de conta recarrega a lista
+  // e limpa a categoria se ela não existir na lista nova.
+  useEffect(() => {
+    if (!open) return
+    const account = accounts.find(a => String(a.id) === String(form.accountId))
+    categoriesService.list(isSharedWithMe(account) ? account.id : undefined)
+      .then(cats => {
+        setCategories(cats)
+        setForm(f => (f.categoryId && !cats.some(c => String(c.id) === String(f.categoryId))
+          ? { ...f, categoryId: '' }
+          : f))
+      })
+      .catch(() => toast.error('Erro ao carregar categorias'))
+    // accounts entra só para achar a conta escolhida; recarregar
+    // quando a lista chega é o comportamento certo ao abrir.
+  }, [open, form.accountId, accounts])
 
   useEffect(() => {
     if (transaction) {
@@ -153,7 +176,7 @@ export default function TransactionModal({ open, onClose, onSuccess, transaction
           <label className="label" htmlFor="transaction-account">Conta</label>
           <select className="input" id="transaction-account" data-testid="transaction-account" required value={form.accountId} onChange={e => set('accountId', e.target.value)}>
             <option value="">Selecione a conta</option>
-            {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+            {accounts.map(a => <option key={a.id} value={a.id}>{accountOptionLabel(a)}</option>)}
           </select>
         </div>
 

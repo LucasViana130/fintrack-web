@@ -7,7 +7,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { isOwnAccount, isSharedWithMe, sharingBadge, splitAccountTotals } from '../accounts.js'
+import { accountOptionLabel, canWriteAccount, canWriteRole, isOwnAccount, isSharedWithMe, sharingBadge, splitAccountTotals, writableAccounts } from '../accounts.js'
 
 test('conta de editor/leitor é compartilhada comigo, não minha', () => {
   assert.equal(isSharedWithMe({ role: 'EDITOR' }), true)
@@ -55,4 +55,29 @@ test('selo do convidado diz papel e dono; o do dono só marca', () => {
   )
   assert.equal(sharingBadge({ role: 'OWNER', shared: true }), 'Compartilhada')
   assert.equal(sharingBadge({ role: 'OWNER', shared: false }), null)
+})
+
+test('seletor de escrita só oferece conta de dono/editor', () => {
+  const accounts = [
+    { id: 1, role: 'OWNER' },
+    { id: 2, role: 'EDITOR' },
+    { id: 3, role: 'VIEWER' },
+    { id: 4 },
+  ]
+  assert.deepEqual(writableAccounts(accounts).map(a => a.id), [1, 2, 4])
+  assert.equal(canWriteAccount({ role: 'VIEWER' }), false)
+})
+
+test('papel solto do lançamento decide a escrita; nulo não escreve', () => {
+  assert.equal(canWriteRole('OWNER'), true)
+  assert.equal(canWriteRole('EDITOR'), true)
+  assert.equal(canWriteRole('VIEWER'), false)
+  assert.equal(canWriteRole(null), false)
+  assert.equal(canWriteRole(undefined), false)
+})
+
+test('opção de conta compartilhada ganha sufixo no seletor', () => {
+  assert.equal(accountOptionLabel({ name: 'Nubank', role: 'VIEWER' }), 'Nubank (compartilhada)')
+  assert.equal(accountOptionLabel({ name: 'Nubank', role: 'EDITOR' }), 'Nubank (compartilhada)')
+  assert.equal(accountOptionLabel({ name: 'Nubank', role: 'OWNER', shared: true }), 'Nubank')
 })

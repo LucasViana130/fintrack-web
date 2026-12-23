@@ -6,6 +6,7 @@ import ConfirmDialog from '../components/ui/ConfirmDialog'
 import EmptyState from '../components/ui/EmptyState'
 import Spinner from '../components/ui/Spinner'
 import { formatCurrency, formatDate } from '../utils/format'
+import { canWriteRole } from '../utils/accounts'
 import toast from 'react-hot-toast'
 
 export default function TransfersPage() {
@@ -45,7 +46,7 @@ export default function TransfersPage() {
       <div className="flex flex-wrap items-center justify-between gap-3 animate-fade-in">
         <div>
           <h1 className="font-display text-2xl font-bold text-white">Transferências</h1>
-          <p className="text-slate-500 text-sm mt-0.5">Movimentações entre as suas contas, sem virar receita nem despesa</p>
+          <p className="text-slate-500 text-sm mt-0.5">Movimentações entre contas, sem virar receita nem despesa</p>
         </div>
         <button className="btn-primary flex items-center gap-2" data-testid="new-transfer-button" onClick={() => { setEditing(null); setShowModal(true) }}>
           <Plus size={16} /> Nova transferência
@@ -78,6 +79,9 @@ export default function TransfersPage() {
                 </p>
               </div>
               <p className="font-display font-bold text-slate-200">{formatCurrency(t.amount)}</p>
+              {/* Editar/excluir exige editor nos dois lados; o lado
+                  mascarado ("Conta externa") não escreve. */}
+              {canWriteRole(t.fromAccountRole) && canWriteRole(t.toAccountRole) && (
               <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                 <button className="btn-ghost p-1.5 rounded-lg text-sm" aria-label={`Editar transferência de ${t.fromAccountName} para ${t.toAccountName}`} data-testid="transfer-edit-button" onClick={() => { setEditing(t); setShowModal(true) }}>
                   <Pencil size={14} />
@@ -86,6 +90,7 @@ export default function TransfersPage() {
                   <Trash2 size={14} />
                 </button>
               </div>
+              )}
             </div>
           ))}
         </div>

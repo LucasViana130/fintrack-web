@@ -4,6 +4,7 @@ import Spinner from '../ui/Spinner'
 import { recurringService } from '../../services/recurring.service'
 import { accountsService } from '../../services/accounts.service'
 import { categoriesService } from '../../services/categories.service'
+import { accountOptionLabel, isSharedWithMe, writableAccounts } from '../../utils/accounts'
 import toast from 'react-hot-toast'
 
 const EMPTY = {
@@ -25,11 +26,27 @@ export default function RecurringModal({ open, onClose, onSuccess, recurring }) 
     if (!open) return
     // Buscas independentes: se uma falhar, a outra ainda preenche o
     // seu select, e o toast explica o select que ficou vazio.
-    accountsService.list().then(setAccounts)
+    // Seletor de escrita: conta só-leitura nem aparece. As
+    // categorias dependem da conta escolhida (efeito abaixo).
+    accountsService.list()
+      .then(accs => setAccounts(writableAccounts(accs)))
       .catch(() => toast.error('Erro ao carregar contas'))
-    categoriesService.list().then(setCategories)
-      .catch(() => toast.error('Erro ao carregar categorias'))
   }, [open])
+
+  // Categoria do livro-caixa da conta, como no modal de transação:
+  // compartilhada comigo usa padrão + categorias do dono dela.
+  useEffect(() => {
+    if (!open) return
+    const account = accounts.find(a => String(a.id) === String(form.accountId))
+    categoriesService.list(isSharedWithMe(account) ? account.id : undefined)
+      .then(cats => {
+        setCategories(cats)
+        setForm(f => (f.categoryId && !cats.some(c => String(c.id) === String(f.categoryId))
+          ? { ...f, categoryId: '' }
+          : f))
+      })
+      .catch(() => toast.error('Erro ao carregar categorias'))
+  }, [open, form.accountId, accounts])
 
   useEffect(() => {
     if (recurring) {
@@ -108,7 +125,7 @@ export default function RecurringModal({ open, onClose, onSuccess, recurring }) 
             <select className="input" id="recurring-account" data-testid="recurring-account" required
               value={form.accountId} onChange={e => set('accountId', e.target.value)}>
               <option value="">Selecione</option>
-              {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+              {accounts.map(a => <option key={a.id} value={a.id}>{accountOptionLabel(a)}</option>)}
             </select>
           </div>
           <div>

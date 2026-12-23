@@ -4,6 +4,7 @@ import Spinner from '../ui/Spinner'
 import { transfersService } from '../../services/transfers.service'
 import { accountsService } from '../../services/accounts.service'
 import { today } from '../../utils/format'
+import { accountOptionLabel, writableAccounts } from '../../utils/accounts'
 import toast from 'react-hot-toast'
 
 const EMPTY = { fromAccountId: '', toAccountId: '', amount: '', description: '', date: today() }
@@ -15,7 +16,9 @@ export default function TransferModal({ open, onClose, onSuccess, transfer }) {
 
   useEffect(() => {
     if (!open) return
-    accountsService.list().then(setAccounts)
+    // Transferir exige editor nos dois lados: conta só-leitura nem
+    // aparece em nenhum dos seletores.
+    accountsService.list().then(accs => setAccounts(writableAccounts(accs)))
       .catch(() => toast.error('Erro ao carregar contas'))
   }, [open])
 
@@ -75,7 +78,7 @@ export default function TransferModal({ open, onClose, onSuccess, transfer }) {
           <label className="label" htmlFor="transfer-from-account">Conta de origem</label>
           <select className="input" id="transfer-from-account" data-testid="transfer-from-account" required value={form.fromAccountId} onChange={e => set('fromAccountId', e.target.value)}>
             <option value="">Selecione a conta de origem</option>
-            {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+            {accounts.map(a => <option key={a.id} value={a.id}>{accountOptionLabel(a)}</option>)}
           </select>
         </div>
 
@@ -86,7 +89,7 @@ export default function TransferModal({ open, onClose, onSuccess, transfer }) {
           <select className="input" id="transfer-to-account" data-testid="transfer-to-account" required value={form.toAccountId} onChange={e => set('toAccountId', e.target.value)}>
             <option value="">Selecione a conta de destino</option>
             {accounts.map(a => (
-              <option key={a.id} value={a.id} disabled={String(a.id) === String(form.fromAccountId)}>{a.name}</option>
+              <option key={a.id} value={a.id} disabled={String(a.id) === String(form.fromAccountId)}>{accountOptionLabel(a)}</option>
             ))}
           </select>
         </div>

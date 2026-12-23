@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { TrendingUp } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { PENDING_INVITE_TOKEN_KEY } from '../services/sharing.service'
 import Spinner from '../components/ui/Spinner'
 import toast from 'react-hot-toast'
 
@@ -15,7 +16,9 @@ export default function RegisterPage() {
     if (form.password.length < 8) return toast.error('Senha deve ter no mínimo 8 caracteres')
     try {
       await register(form.name, form.email, form.password)
-      toast.success('Conta criada! Faça o login.')
+      toast.success(sessionStorage.getItem(PENDING_INVITE_TOKEN_KEY)
+        ? 'Conta criada! Faça o login para aceitar o convite.'
+        : 'Conta criada! Faça o login.')
       navigate('/login')
     } catch (err) {
       toast.error(err.response?.data?.message || 'Erro ao criar conta')
