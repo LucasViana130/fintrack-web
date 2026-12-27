@@ -1,4 +1,5 @@
 import api from './api'
+import { caminhoDoConvite } from '../utils/invite-token'
 
 // Chamadas do compartilhamento de conta: convidar, gerenciar quem
 // tem acesso, sair, prévia/aceite pelo link e convites pendentes
@@ -49,12 +50,12 @@ export const sharingService = {
   // token velho no cabeçalho só atrapalharia. A credencial é o
   // próprio token do convite, no caminho.
   async previewInvite(token) {
-    const { data } = await api.get(`/share-invites/${token}`, { skipAuth: true })
+    const { data } = await api.get(caminhoDoConvite(token), { skipAuth: true })
     return data
   },
 
   async acceptInvite(token) {
-    const { data } = await api.post(`/share-invites/${token}/accept`)
+    const { data } = await api.post(`${caminhoDoConvite(token)}/accept`)
     return data
   },
 

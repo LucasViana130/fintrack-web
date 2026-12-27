@@ -2,10 +2,9 @@ import { useState, useEffect } from 'react'
 import Modal from '../ui/Modal'
 import Spinner from '../ui/Spinner'
 import { transactionsService } from '../../services/transactions.service'
-import { accountsService } from '../../services/accounts.service'
-import { categoriesService } from '../../services/categories.service'
 import { today, formatCurrency } from '../../utils/format'
-import { accountOptionLabel, isSharedWithMe, writableAccounts } from '../../utils/accounts'
+import { accountOptionLabel } from '../../utils/accounts'
+import { useAccountCategories } from '../../hooks/useAccountCategories'
 import toast from 'react-hot-toast'
 
 const EMPTY = { accountId: '', categoryId: '', type: 'EXPENSE', amount: '', description: '', date: today(), installment: false, installments: 2 }
@@ -23,39 +22,11 @@ function installmentPreview(totalAmount, installments) {
 }
 
 export default function TransactionModal({ open, onClose, onSuccess, transaction }) {
-  const [form, setForm]           = useState(EMPTY)
-  const [accounts, setAccounts]   = useState([])
-  const [categories, setCategories] = useState([])
-  const [loading, setLoading]     = useState(false)
-
-  useEffect(() => {
-    if (!open) return
-    // Seletor de escrita: conta só-leitura nem aparece. As
-    // categorias dependem da conta escolhida (ver efeito abaixo),
-    // então aqui só as contas vêm.
-    accountsService.list()
-      .then(accs => setAccounts(writableAccounts(accs)))
-      .catch(() => toast.error('Erro ao carregar contas'))
-  }, [open])
-
-  // Categoria pertence ao livro-caixa da conta: na conta
-  // compartilhada comigo, as opções são padrão + as do dono dela;
-  // na minha, padrão + as minhas. Trocar de conta recarrega a lista
-  // e limpa a categoria se ela não existir na lista nova.
-  useEffect(() => {
-    if (!open) return
-    const account = accounts.find(a => String(a.id) === String(form.accountId))
-    categoriesService.list(isSharedWithMe(account) ? account.id : undefined)
-      .then(cats => {
-        setCategories(cats)
-        setForm(f => (f.categoryId && !cats.some(c => String(c.id) === String(f.categoryId))
-          ? { ...f, categoryId: '' }
-          : f))
-      })
-      .catch(() => toast.error('Erro ao carregar categorias'))
-    // accounts entra só para achar a conta escolhida; recarregar
-    // quando a lista chega é o comportamento certo ao abrir.
-  }, [open, form.accountId, accounts])
+  const [form, setForm]       = useState(EMPTY)
+  const [loading, setLoading] = useState(false)
+  // Contas graváveis e categorias do livro-caixa da conta
+  // escolhida (regra compartilhada com o modal de recorrente).
+  const { accounts, categories } = useAccountCategories(open, form, setForm)
 
   useEffect(() => {
     if (transaction) {

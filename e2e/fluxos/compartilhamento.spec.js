@@ -70,15 +70,15 @@ test.describe.serial('Fluxo: compartilhamento de conta', () => {
     await cartao.getByTestId('account-share-button').click()
     const modal = page.getByRole('dialog', { name: `Compartilhar "${nomeConta}"` })
     await expect(modal).toBeVisible()
-    await modal.getByTestId('share-invite-email').fill(convidada.email)
+    await modal.getByTestId('share-email').fill(convidada.email)
     // Permissão padrão do formulário: Leitura.
-    await expect(modal.getByTestId('share-invite-role')).toHaveValue('VIEWER')
+    await expect(modal.getByTestId('share-role')).toHaveValue('VIEWER')
     await modal.getByTestId('share-invite-submit').click()
 
     // Sem Brevo no CI, o modal avisa que o e-mail não saiu — e o
     // convite aparece como pendente mesmo assim.
-    await expect(modal.getByTestId('share-email-not-sent')).toBeVisible()
-    await expect(modal.getByTestId('share-pending-row')).toContainText(convidada.email)
+    await expect(page.getByText('Convite criado, mas o e-mail não foi enviado.')).toBeVisible()
+    await expect(modal.getByTestId('share-invite-row')).toContainText(convidada.email)
 
     // A convidada aceita sem e-mail: o convite espera na tela dela.
     const contextoConvidada = await browser.newContext()
@@ -120,7 +120,7 @@ test.describe.serial('Fluxo: compartilhamento de conta', () => {
     const membro = modal.getByTestId('share-member-row')
     await expect(membro).toContainText(convidada.email)
     await membro.getByTestId('share-member-role').selectOption('EDITOR')
-    await expect(page.getByText('Permissão atualizada!')).toBeVisible()
+    await expect(page.getByText('Convidada E2E agora tem permissão de edição.')).toBeVisible()
 
     // O selo da convidada acompanha a troca.
     const contextoConvidada = await browser.newContext()
