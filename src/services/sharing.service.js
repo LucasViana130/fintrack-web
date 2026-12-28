@@ -1,5 +1,28 @@
-import api from './api'
-import { caminhoDoConvite } from '../utils/invite-token'
+// A extensão .js no import é para o teste em Node puro conseguir
+// importar este arquivo (o Vite aceita dos dois jeitos).
+import api from './api.js'
+
+// Caminho da API para o token do convite de compartilhamento.
+//
+// O token vem da URL ou do sessionStorage, ou seja, de fora da
+// aplicação: sem validar, um valor malicioso poderia virar outro
+// caminho na API (ex.: "../../auth/..."). O backend gera 32 bytes
+// aleatórios em Base64URL sem padding — sempre 43 caracteres de
+// [A-Za-z0-9_-]. Só o trecho que casa exatamente esse formato
+// (grupo capturado da regex) entra no caminho, ainda passando por
+// encodeURIComponent como segunda trava; fora do formato, a
+// chamada nem sai daqui. A validação mora neste arquivo, junto do
+// ponto de uso, para a análise de segurança enxergar o caminho
+// inteiro entre a entrada e a requisição.
+const FORMATO_TOKEN_CONVITE = /^([A-Za-z0-9_-]{43})$/
+
+export function caminhoDoConvite(token) {
+  const encontrado = FORMATO_TOKEN_CONVITE.exec(token ?? '')
+  if (!encontrado) {
+    throw new Error('Convite inválido ou expirado. Peça um novo convite para quem compartilhou a conta.')
+  }
+  return `/share-invites/${encodeURIComponent(encontrado[1])}`
+}
 
 // Chamadas do compartilhamento de conta: convidar, gerenciar quem
 // tem acesso, sair, prévia/aceite pelo link e convites pendentes
