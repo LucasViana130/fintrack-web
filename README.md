@@ -19,7 +19,7 @@ Interface de um sistema de controle financeiro pessoal.
 
 ## Sobre
 
-Aplicação React que consome a [FinTrack API](https://github.com/LucasViana130/Fintrack): contas, categorias, transações, transferências, orçamentos, metas de economia, recorrentes, parcelamento, importação e exportação de CSV e relatórios com gráficos. Em produção roda na Vercel e chama a API no Render; os dois em planos gratuitos. Como a API hiberna após um período sem uso, o primeiro acesso depois de um tempo parado pode demorar cerca de um minuto para carregar os dados.
+Aplicação React que consome a [FinTrack API](https://github.com/LucasViana130/Fintrack): contas (com compartilhamento de uma conta com outra pessoa, em leitura ou edição, por convite de e-mail), categorias, transações, transferências, orçamentos, metas de economia, recorrentes, parcelamento, importação e exportação de CSV e relatórios com gráficos. Em produção roda na Vercel e chama a API no Render; os dois em planos gratuitos. Como a API hiberna após um período sem uso, o primeiro acesso depois de um tempo parado pode demorar cerca de um minuto para carregar os dados.
 
 ## Screenshots
 
@@ -88,10 +88,10 @@ Limitações conhecidas: o token de acesso continua no `localStorage`, então um
 
 ## Testes
 
-A suíte Playwright tem 52 testes em dois projetos:
+A suíte Playwright tem 55 testes em dois projetos:
 
 - **`api`** (`e2e/api/`): testes que falam direto com a API usando o `request` do Playwright, sem navegador.
-- **`chromium`** (`e2e/fluxos/`): fluxos na interface, em viewport desktop.
+- **`chromium`** (`e2e/fluxos/`): fluxos na interface, em viewport desktop — exceto os specs mobile (`mobile.spec.js` e `compartilhamento-mobile.spec.js`), que rodam em 390px para provar que o menu e o compartilhamento de conta cabem na tela do celular, sem rolagem horizontal.
 
 Quase todo teste cria o próprio usuário com e-mail único pela API, então a suíte roda em paralelo e pode ser repetida sem limpar o banco; os specs de funcionalidades compartilham usuários em série para não gastar cadastro e login à toa. Como a rodada inteira sai do mesmo IP e encosta no rate limit de autenticação, o workflow de E2E afrouxa esses limites só no CI — em produção valem os padrões da aplicação. Nenhuma credencial real é usada.
 

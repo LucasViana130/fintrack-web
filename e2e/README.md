@@ -5,7 +5,8 @@ Suíte de testes do FinTrack. São dois projetos:
 - **`api`** (`e2e/api/`): testes que falam direto com a API usando o
   `request` do Playwright. Não precisam de navegador.
 - **`chromium`** (`e2e/fluxos/`): testes de fluxo na interface, em
-  viewport desktop.
+  viewport desktop — exceto os specs mobile (`mobile.spec.js` e
+  `compartilhamento-mobile.spec.js`), em 390px.
 
 Quase todo teste cria o próprio usuário com e-mail único pela API,
 então a suíte pode rodar em paralelo e ser repetida sem limpar o
