@@ -93,7 +93,7 @@ export default function BudgetsPage() {
                   <span className={`font-display font-bold ${b.percentageUsed > 100 ? 'text-red-400' : b.percentageUsed >= 80 ? 'text-amber-400' : 'text-slate-200'}`}>
                     {formatPercentage(b.percentageUsed)}
                   </span>
-                  <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex gap-1 acoes-card">
                     <button className="btn-ghost p-1.5 rounded-lg text-sm" aria-label={`Editar orçamento de ${b.categoryName}`} data-testid="budget-edit-button" onClick={() => { setEditing(b); setShowModal(true) }}>
                       <Pencil size={14} />
                     </button>

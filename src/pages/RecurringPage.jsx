@@ -111,7 +111,7 @@ export default function RecurringPage() {
                   </span>
                   {/* Leitor vê a regra, mas não pausa/edita/exclui. */}
                   {canWriteRole(item.accountRole) && (
-                  <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex gap-1 acoes-card">
                     <button className="btn-ghost p-1.5 rounded-lg text-sm"
                       aria-label={item.active ? `Pausar ${item.description || item.categoryName}` : `Reativar ${item.description || item.categoryName}`}
                       data-testid="recurring-toggle-button" onClick={() => toggleActive(item)}>

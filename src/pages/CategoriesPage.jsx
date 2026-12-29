@@ -121,7 +121,7 @@ export default function CategoriesPage() {
                       <p className="text-sm font-medium text-slate-200 truncate">{c.name}</p>
                       <p className="text-xs text-slate-500">Personalizada</p>
                     </div>
-                    <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="flex gap-1 acoes-card">
                       <button className="btn-ghost p-1 rounded-lg" aria-label={`Editar categoria ${c.name}`} data-testid="category-edit-button" onClick={() => { setEditing(c); setShowModal(true) }}>
                         <Pencil size={13} />
                       </button>

@@ -240,7 +240,7 @@ export default function TransactionsPage() {
                         {/* Leitor não vê editar/excluir (o backend
                             também recusa com 403). */}
                         {canWriteRole(t.accountRole) && (
-                        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="flex items-center gap-1 acoes-card">
                           <button className="btn-ghost p-1.5 rounded-lg" aria-label={`Editar transação ${t.description || t.id}`} data-testid="transaction-edit-button" onClick={() => { setEditing(t); setShowModal(true) }}>
                             <Pencil size={14} />
                           </button>

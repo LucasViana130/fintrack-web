@@ -93,7 +93,7 @@ export default function GoalsPage() {
                   <span className={`font-display font-bold ${g.progressPercent >= 100 ? 'text-emerald-400' : 'text-slate-200'}`}>
                     {formatPercentage(g.progressPercent)}
                   </span>
-                  <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex gap-1 acoes-card">
                     <button className="btn-ghost p-1.5 rounded-lg text-sm" aria-label={`Editar meta ${g.name}`} data-testid="goal-edit-button" onClick={() => { setEditing(g); setShowModal(true) }}>
                       <Pencil size={14} />
                     </button>

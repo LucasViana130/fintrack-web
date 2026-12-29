@@ -82,7 +82,7 @@ export default function TransfersPage() {
               {/* Editar/excluir exige editor nos dois lados; o lado
                   mascarado ("Conta externa") não escreve. */}
               {canWriteRole(t.fromAccountRole) && canWriteRole(t.toAccountRole) && (
-              <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex gap-1 acoes-card">
                 <button className="btn-ghost p-1.5 rounded-lg text-sm" aria-label={`Editar transferência de ${t.fromAccountName} para ${t.toAccountName}`} data-testid="transfer-edit-button" onClick={() => { setEditing(t); setShowModal(true) }}>
                   <Pencil size={14} />
                 </button>

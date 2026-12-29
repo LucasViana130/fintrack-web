@@ -46,6 +46,16 @@
     @apply card transition-all duration-200 hover:border-white/10 hover:shadow-card;
   }
 
+  /* Botões de ação dos cards/linhas (editar, excluir etc.). Em telas
+     pequenas não existe passar o mouse, então eles ficam sempre
+     visíveis; o efeito de só aparecer no hover vale apenas em telas
+     grandes. O focus-within garante que quem navega pelo teclado
+     também enxergue os botões ao chegar neles com Tab. */
+  .acoes-card {
+    @apply opacity-100 transition-opacity
+           lg:opacity-0 lg:group-hover:opacity-100 focus-within:opacity-100;
+  }
+
   .btn-primary {
     @apply bg-brand-500 hover:bg-brand-600 active:bg-brand-700 text-white font-medium
            rounded-xl px-4 py-2.5 transition-all duration-150 active:scale-95

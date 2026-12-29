@@ -210,7 +210,7 @@ export default function AccountsPage() {
                 {/* Renomear/desativar é só do dono: para o convidado os
                     botões nem aparecem (o backend também recusa). */}
                 {isOwnAccount(a) ? (
-                <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="flex gap-1 acoes-card">
                   <button className="btn-ghost p-1.5 rounded-lg text-sm" aria-label={`Compartilhar conta ${a.name}`} data-testid="account-share-button" onClick={() => setSharingAccount(a)}>
                     <Users size={14} />
                   </button>
@@ -222,7 +222,7 @@ export default function AccountsPage() {
                   </button>
                 </div>
                 ) : (
-                <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="flex gap-1 acoes-card">
                   <button className="btn-ghost p-1.5 rounded-lg hover:text-red-400 text-sm" aria-label={`Sair do compartilhamento de ${a.name}`} data-testid="account-leave-button" onClick={() => setLeaving(a)}>
                     <LogOut size={14} />
                   </button>

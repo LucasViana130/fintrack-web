@@ -88,7 +88,7 @@ Limitações conhecidas: o token de acesso continua no `localStorage`, então um
 
 ## Testes
 
-A suíte Playwright tem 55 testes em dois projetos:
+A suíte Playwright tem 56 testes em dois projetos:
 
 - **`api`** (`e2e/api/`): testes que falam direto com a API usando o `request` do Playwright, sem navegador.
 - **`chromium`** (`e2e/fluxos/`): fluxos na interface, em viewport desktop — exceto os specs mobile (`mobile.spec.js` e `compartilhamento-mobile.spec.js`), que rodam em 390px para provar que o menu e o compartilhamento de conta cabem na tela do celular, sem rolagem horizontal.
